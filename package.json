@@ -10,13 +10,14 @@
   },
   "scripts": {
     "dev": "nuxt dev",
-    "build": "nuxt build",
+    "build": "nuxt typecheck && nuxt build",
     "start": "node .output/server/index.mjs",
     "generate": "nuxt generate",
     "lint": "eslint .",
     "lintfix": "eslint --fix .",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
+    "typecheck": "nuxt typecheck",
     "precommit": "npm run lint"
   },
   "dependencies": {
@@ -34,6 +35,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
@@ -46,6 +48,9 @@
     "stylelint-config-standard": "^41.1.0",
     "stylelint-order": "^8.1.3",
     "stylelint-prettier": "^5.1.0",
-    "stylelint-scss": "^7.5.0"
+    "stylelint-scss": "^7.5.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vue-tsc": "^3.3.14"
   }
 }

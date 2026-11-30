@@ -2,17 +2,22 @@ import js from '@eslint/js'
 import prettierRecommended from 'eslint-plugin-prettier/recommended'
 import vue from 'eslint-plugin-vue'
 import globals from 'globals'
+import tseslint from 'typescript-eslint'
 
 export default [
   {
     ignores: ['.nuxt/**', '.output/**', 'node_modules/**', 'www/**'],
   },
   js.configs.recommended,
+  ...tseslint.configs.recommended,
   ...vue.configs['flat/recommended'],
   prettierRecommended,
   {
-    files: ['**/*.{js,mjs,vue}'],
+    files: ['**/*.{js,mjs,ts,vue}'],
     languageOptions: {
+      parserOptions: {
+        parser: tseslint.parser,
+      },
       globals: {
         ...globals.browser,
         ...globals.node,

@@ -16,5 +16,5 @@
 
 ## Validation
 
-- Run `npm run lint` and `npm run format` after code changes. Run `npm run build` when changes affect Nuxt configuration, dependencies, or application build behavior.
+- Run `npm run lint` and `npm run format` after code changes. Run `npm run typecheck` to validate TypeScript. Run `npm run build` when changes affect Nuxt configuration, dependencies, or application build behavior.
 - There is currently no test script in `package.json`; do not assume a test suite exists.

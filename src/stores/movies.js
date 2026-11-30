@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
 
 function setDefaultParams(params, defaultParams, auth) {
   const mergedParams = Object.assign({}, defaultParams, params)
@@ -12,105 +13,116 @@ function setDefaultParams(params, defaultParams, auth) {
   return mergedParams
 }
 
-export const useMoviesStore = defineStore('movies', {
-  state: () => ({
-    currentPage: 0,
-    defaultParams: {},
-    firstRewatch: null,
-    lastPage: 1,
-    listPath: null,
-    movies: [],
-  }),
+export const useMoviesStore = defineStore('movies', () => {
+  const { $axios, $auth } = useNuxtApp()
+  const currentPage = ref(0)
+  const defaultParams = ref({})
+  const firstRewatch = ref(null)
+  const lastPage = ref(1)
+  const listPath = ref(null)
+  const movies = ref([])
 
-  getters: {
-    hasMovies: (state) => state.movies.length > 0,
-    moviesWithRewatch:
-      (state) =>
+  const hasMovies = computed(() => movies.value.length > 0)
+  const moviesWithRewatch = computed(
+    () =>
       (withRewatch = false) =>
-        withRewatch && state.firstRewatch
-          ? [state.firstRewatch, ...state.movies]
-          : state.movies,
-  },
+        withRewatch && firstRewatch.value
+          ? [firstRewatch.value, ...movies.value]
+          : movies.value
+  )
 
-  actions: {
-    async fetchFirstRandomFantasticMovies() {
-      const { $axios } = useNuxtApp()
+  async function fetchFirstRandomFantasticMovies() {
+    movies.value = []
 
-      this.movies = []
+    const { data: res } = await $axios.get('/api/movies/search', {
+      params: {
+        number: 1,
+        seen: 1,
+        rating: 'fantastic',
+        random: '1',
+      },
+    })
 
-      const { data: res } = await $axios.get('/api/movies/search', {
-        params: {
-          number: 1,
-          seen: 1,
-          rating: 'fantastic',
-          random: '1',
-        },
-      })
+    if (!res.data?.length) return
+    defaultParams.value.not_in = [res.data[0].id]
+    firstRewatch.value = res.data[0]
+  }
 
-      if (!res.data?.length) return
-      this.defaultParams.not_in = [res.data[0].id]
-      this.firstRewatch = res.data[0]
-    },
-    async fetchMovies(data) {
-      const { $axios, $auth } = useNuxtApp()
-      let params = Object.assign({}, data.params)
+  async function fetchMovies(data) {
+    let params = Object.assign({}, data.params)
 
-      if (data.newFirstRandom) {
-        await this.fetchFirstRandomFantasticMovies()
-        params.number = params.number - 1
-      } else {
-        this.defaultParams.not_in = []
-        this.firstRewatch = null
-      }
+    if (data.newFirstRandom) {
+      await fetchFirstRandomFantasticMovies()
+      params.number = params.number - 1
+    } else {
+      defaultParams.value.not_in = []
+      firstRewatch.value = null
+    }
 
-      params = setDefaultParams(params, this.defaultParams, $auth)
+    params = setDefaultParams(params, defaultParams.value, $auth)
 
-      const { data: res } = await $axios.get('/api/movies/search', { params })
-      this.currentPage = 1
+    const { data: res } = await $axios.get('/api/movies/search', { params })
+    currentPage.value = 1
 
-      if (!res.data) {
-        this.lastPage = 1
-        this.movies = []
-      } else {
-        this.lastPage = res.last_page
-        this.movies = res.data
-      }
+    if (!res.data) {
+      lastPage.value = 1
+      movies.value = []
+    } else {
+      lastPage.value = res.last_page
+      movies.value = res.data
+    }
 
-      this.listPath = data.listPath
+    listPath.value = data.listPath
 
-      return res.data
-    },
-    async fetchNextPage(data) {
-      const { $axios, $auth } = useNuxtApp()
-      let params = Object.assign({}, data.params)
-      params = setDefaultParams(params, this.defaultParams, $auth)
+    return res.data
+  }
 
-      if (this.currentPage >= this.lastPage) return
+  async function fetchNextPage(data) {
+    let params = Object.assign({}, data.params)
+    params = setDefaultParams(params, defaultParams.value, $auth)
 
-      params.page = this.currentPage + 1
+    if (currentPage.value >= lastPage.value) return
 
-      const { data: res } = await $axios.get('/api/movies/search', { params })
-      if (!res.data) return
+    params.page = currentPage.value + 1
 
-      this.currentPage = res.current_page
-      this.lastPage = res.last_page
-      this.movies = this.movies.concat(res.data)
-    },
-    async filterMovies(params) {
-      const { $axios } = useNuxtApp()
-      const { data: res } = await $axios.get('/api/movies/search', { params })
+    const { data: res } = await $axios.get('/api/movies/search', { params })
+    if (!res.data) return
 
-      this.defaultParams.not_in = []
-      this.firstRewatch = null
-      this.currentPage = res.current_page
-      this.lastPage = res.last_page
-      this.movies = res.data
-    },
-    resetMoviesList() {
-      this.currentPage = 0
-      this.lastPage = 1
-      this.listPath = null
-      this.movies = []
-    },
-  },
+    currentPage.value = res.current_page
+    lastPage.value = res.last_page
+    movies.value = movies.value.concat(res.data)
+  }
+
+  async function filterMovies(params) {
+    const { data: res } = await $axios.get('/api/movies/search', { params })
+
+    defaultParams.value.not_in = []
+    firstRewatch.value = null
+    currentPage.value = res.current_page
+    lastPage.value = res.last_page
+    movies.value = res.data
+  }
+
+  function resetMoviesList() {
+    currentPage.value = 0
+    lastPage.value = 1
+    listPath.value = null
+    movies.value = []
+  }
+
+  return {
+    currentPage,
+    defaultParams,
+    firstRewatch,
+    lastPage,
+    listPath,
+    movies,
+    hasMovies,
+    moviesWithRewatch,
+    fetchFirstRandomFantasticMovies,
+    fetchMovies,
+    fetchNextPage,
+    filterMovies,
+    resetMoviesList,
+  }
 })

@@ -1,27 +1,24 @@
 import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
 
-export const useFiltersStore = defineStore('filters', {
-  state: () => ({
-    rating: null,
-    types: null,
-    director: null,
-    first_letter: null,
-  }),
+export const useFiltersStore = defineStore('filters', () => {
+  const rating = ref(null)
+  const types = ref(null)
+  const director = ref(null)
+  const first_letter = ref(null)
 
-  getters: {
-    values: (state) => ({
-      rating: state.rating,
-      types: state.types,
-      director: state.director,
-      first_letter: state.first_letter,
-    }),
-  },
+  const values = computed(() => ({
+    rating: rating.value,
+    types: types.value,
+    director: director.value,
+    first_letter: first_letter.value,
+  }))
 
-  actions: {
-    saveValues(data) {
-      this.rating = data.rating || null
-      this.types = data.types || null
-      this.director = data.director || null
-    },
-  },
+  function saveValues(data) {
+    rating.value = data.rating || null
+    types.value = data.types || null
+    director.value = data.director || null
+  }
+
+  return { rating, types, director, first_letter, values, saveValues }
 })

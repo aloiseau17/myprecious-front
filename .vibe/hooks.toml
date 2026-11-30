@@ -1,0 +1,28 @@
+# Vibe hooks for this project (loaded when the folder is trusted).
+# Runs ESLint --fix then Prettier --write on the file the agent just edited.
+
+[[hooks]]
+name = "lint-and-format-on-edit"
+type = "post_tool"
+match = 're:(file_system\.)?(edit|write_file)'
+description = "Lint and format the file the agent just edited or wrote"
+timeout = 60.0
+command = """
+f=$(jq -r '.tool_input.file_path // .tool_input.path // empty')
+[ -n "$f" ] || exit 0
+case "$f" in
+  *.vue|*.js|*.mjs|*.cjs|*.ts)
+    lint=$(./node_modules/.bin/eslint --fix "$f" 2>&1) || lint_failed=1
+    ;;
+esac
+case "$f" in
+  *.vue|*.js|*.mjs|*.cjs|*.ts|*.css|*.scss|*.json|*.md)
+    ./node_modules/.bin/prettier --write --log-level warn "$f" >/dev/null || true
+    ;;
+esac
+if [ "$lint_failed" ]; then
+  jq -n --arg f "$f" --arg m "$lint" \
+    '{hook_specific_output: {additional_context: ("eslint --fix left errors in " + $f + ":\\n" + $m)}}'
+fi
+exit 0
+"""

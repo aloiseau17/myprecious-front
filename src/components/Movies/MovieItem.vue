@@ -52,7 +52,7 @@ export default {
   computed: {
     image() {
       return this.movie.image
-        ? process.env.POSTER_STORAGE_URL + this.movie.image
+        ? this.$config.public.posterStorageUrl + this.movie.image
         : '/images/poster_default.png'
     },
   },

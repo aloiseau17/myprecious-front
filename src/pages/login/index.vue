@@ -5,7 +5,7 @@
     </div>
 
     <form
-      :class="{ 'form--error': $v.$error }"
+      :class="{ 'form--error': v$.$error }"
       class="form"
       @submit.prevent="login"
     >
@@ -16,13 +16,16 @@
       <div class="form__group">
         <input
           id="email"
-          v-model.trim="username"
+          v-model.trim="form.username"
           name="email"
           type="text"
           placeholder="Email"
-          @blur="$v.username.$touch()"
+          @blur="v$.username.$touch()"
         />
-        <div v-if="$v.username.$dirty && !$v.username.required" class="error">
+        <div
+          v-if="v$.username.$dirty && v$.username.required.$invalid"
+          class="error"
+        >
           Field is required
         </div>
       </div>
@@ -30,20 +33,23 @@
       <div class="form__group">
         <input
           id="password"
-          v-model="password"
+          v-model="form.password"
           name="password"
           type="password"
           placeholder="Password"
-          @blur="$v.password.$touch()"
+          @blur="v$.password.$touch()"
         />
-        <div v-if="$v.password.$dirty && !$v.password.required" class="error">
+        <div
+          v-if="v$.password.$dirty && v$.password.required.$invalid"
+          class="error"
+        >
           Field is required
         </div>
       </div>
 
       <div class="form__footer">
         <button
-          :disable="isloading"
+          :disabled="isloading"
           :class="{ loading: isloading }"
           class="btn"
           type="submit"
@@ -60,50 +66,50 @@
   </div>
 </template>
 
-<script>
-import { required } from 'vuelidate/lib/validators'
+<script setup>
+import { reactive, ref } from 'vue'
+import { useVuelidate } from '@vuelidate/core'
+import { required } from '@vuelidate/validators'
 
-export default {
-  layout: 'login',
-  data() {
-    return {
-      username: null,
-      password: null,
-      error: null,
-      isloading: false,
-    }
+definePageMeta({ layout: 'login', auth: false })
+
+const form = reactive({
+  username: null,
+  password: null,
+})
+const error = ref(null)
+const isloading = ref(false)
+const v$ = useVuelidate(
+  {
+    username: { required },
+    password: { required },
   },
-  validations: {
-    username: {
-      required,
-    },
-    password: {
-      required,
-    },
-  },
-  methods: {
-    async login() {
-      this.error = null
+  form
+)
+const { $auth } = useNuxtApp()
 
-      this.$v.$touch()
+async function login() {
+  error.value = null
+  v$.value.$touch()
 
-      if (this.$v.$invalid) return
+  if (v$.value.$invalid) return
 
-      this.isloading = true
-
-      return this.$auth
-        .loginWith('myprecious', {
-          data: {
-            username: this.username,
-            password: this.password,
-          },
-        })
-        .catch((e) => {
-          this.isloading = false
-          this.error = e.response.data
-        })
-    },
-  },
+  isloading.value = true
+  try {
+    await $auth.loginWith('myprecious', {
+      data: {
+        username: form.username,
+        password: form.password,
+      },
+    })
+  } catch (loginError) {
+    isloading.value = false
+    const responseData = loginError.response?.data
+    error.value =
+      typeof responseData === 'string'
+        ? responseData
+        : responseData?.message || loginError.message
+  }
 }
 </script>
 

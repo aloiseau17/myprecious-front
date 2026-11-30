@@ -31,7 +31,7 @@
       <li class="menu-burger__item" @click="opened = false">
         <img
           class="logo"
-          src="~/static/images/logo.svg"
+          src="/images/logo.svg"
           alt="My Precious - movie library"
           width="243"
           height="50"
@@ -44,7 +44,7 @@
         <nuxt-link to="/settings/account">My account</nuxt-link>
       </li>
       <li class="menu-burger__item" @click="opened = false">
-        <nuxt-link class="btn" event="" to="/" @click.native="logout">
+        <nuxt-link class="btn" to="/login" @click.prevent="logout">
           Log out
         </nuxt-link>
       </li>
@@ -227,7 +227,9 @@ export default {
 
     margin: 5px auto;
     background-color: $second-color;
-    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+    transition:
+      transform 0.3s ease-in-out,
+      opacity 0.3s ease-in-out;
 
     @include mq('laptop') {
       display: none;

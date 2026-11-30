@@ -27,7 +27,10 @@ import ManageMovieList from '~/mixins/manageMovieList'
 export default {
   components: { MovieItem, Filters },
   mixins: [ManageMovieList],
-  async asyncData({ store, route }) {
+  async setup() {
+    const { $store: store } = useNuxtApp()
+    const route = useRoute()
+
     // get previous page data
     let savedPage = store.getters['navigation/getSavedPage']
 
@@ -51,14 +54,7 @@ export default {
         params: defaultParams,
       })
 
-    return {
-      defaultParams,
-    }
-  },
-  data() {
-    return {
-      defaultParams: {},
-    }
+    return { defaultParams }
   },
   computed: {
     ...mapState('movies', [

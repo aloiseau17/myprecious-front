@@ -3,7 +3,7 @@
     <h1 class="default">
       <img
         class="logo"
-        src="~/static/images/logo.svg"
+        src="/images/logo.svg"
         alt="My Precious - movie library"
         width="243"
         height="50"

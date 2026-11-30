@@ -11,11 +11,11 @@
     </div>
 
     <div class="settings__block">
-      <email-form />
+      <EmailForm />
     </div>
 
     <div class="settings__block">
-      <password-form />
+      <PasswordForm />
     </div>
   </div>
 </template>
@@ -24,10 +24,9 @@
 import EmailForm from '~/components/User/EmailForm'
 import PasswordForm from '~/components/User/PasswordForm'
 export default {
-  layout: 'form',
   components: {
-    'email-form': EmailForm,
-    'password-form': PasswordForm,
+    EmailForm,
+    PasswordForm,
   },
   computed: {
     lastPage() {
@@ -35,6 +34,10 @@ export default {
     },
   },
 }
+</script>
+
+<script setup>
+definePageMeta({ layout: 'form' })
 </script>
 
 <style scoped lang="scss">

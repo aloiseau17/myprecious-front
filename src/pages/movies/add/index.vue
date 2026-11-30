@@ -15,22 +15,19 @@
 
           <div class="form__group">
             <label for="title">Title</label>
-            <el-autocomplete
+            <ElAutocomplete
               id="title"
               v-model="title"
               :fetch-suggestions="autocompleteTitle"
-              autosize
-              autocomplete
               clearable
-              size="max"
               class="inline-input"
               placeholder="The lord of the ring"
               @select="getMovie"
             >
-              <template slot-scope="{ item }">
+              <template #default="{ item }">
                 <div class="value">{{ item.title }} (id: {{ item.id }})</div>
               </template>
-            </el-autocomplete>
+            </ElAutocomplete>
           </div>
 
           <div class="form__group">
@@ -77,7 +74,11 @@
             />
           </div>
 
-          <edit-poster :movie-poster="poster_link" @updateFile="newFile" />
+          <EditPoster
+            :movie-poster="poster_link"
+            :reset-version="resetVersion"
+            @update-file="newFile"
+          />
         </fieldset>
       </div>
 
@@ -197,15 +198,14 @@
 
 <script>
 import EditPoster from '~/components/Movies/EditPoster'
-import { Autocomplete } from 'element-ui'
-import 'element-ui/lib/theme-chalk/index.css'
+import { ElAutocomplete } from 'element-plus'
+import 'element-plus/dist/index.css'
 import GetMoviesData from '~/mixins/getMoviesData'
 
 export default {
-  layout: 'form',
   components: {
-    'el-autocomplete': Autocomplete,
-    'edit-poster': EditPoster,
+    ElAutocomplete,
+    EditPoster,
   },
   mixins: [GetMoviesData],
   data() {
@@ -218,6 +218,7 @@ export default {
       file: null,
       filePreview: null,
       poster_link: null,
+      resetVersion: 0,
       rating: 'empty',
       seen: false,
       possessionState: 'empty',
@@ -228,7 +229,7 @@ export default {
   watch: {
     title(newData) {
       // reset filePrewiew on movie change
-      if (!newData) this.$emit('resetFilePreview', true)
+      if (!newData) this.resetVersion += 1
     },
   },
   methods: {
@@ -277,4 +278,8 @@ export default {
     },
   },
 }
+</script>
+
+<script setup>
+definePageMeta({ layout: 'form' })
 </script>

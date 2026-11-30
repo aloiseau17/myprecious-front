@@ -26,30 +26,29 @@ export const mutations = {
 }
 
 export const actions = {
-  async fetchFirstRandomFantasticMovies({ commit }) {
+  async fetchFirstRandomFantasticMovies({ commit, rootState }) {
+    const { axios } = rootState.dependencies
+
     // empty movies list before fetch one fantasticMovie
     // prevent duplicate key
     commit('setMovies', {
       movies: [],
     })
 
-    await this.$axios
-      .$get('/api/movies/search', {
-        params: {
-          number: 1,
-          seen: 1,
-          rating: 'fantastic',
-          random: '1',
-        },
-      })
-      .then((res) => {
-        if (!res.data) return
+    const { data: res } = await axios.get('/api/movies/search', {
+      params: {
+        number: 1,
+        seen: 1,
+        rating: 'fantastic',
+        random: '1',
+      },
+    })
 
-        commit('setFirstRewatch', res.data[0])
-      })
-      .catch((error) => console.log(error))
+    if (!res.data) return
+    commit('setFirstRewatch', res.data[0])
   },
-  async fetchMovies({ commit, dispatch, state }, data) {
+  async fetchMovies({ commit, dispatch, state, rootState }, data) {
+    const { axios } = rootState.dependencies
     let params = Object.assign({}, data.params)
 
     // if newFirstRandom : include firstRewatch in total
@@ -63,29 +62,25 @@ export const actions = {
       defaultParams: state.defaultParams,
     })
 
-    return await this.$axios
-      .$get('/api/movies/search', {
-        params,
-      })
-      .then((res) => {
-        commit('setCurrentPage', 1)
+    const { data: res } = await axios.get('/api/movies/search', { params })
+    commit('setCurrentPage', 1)
 
-        if (!res.data) {
-          commit('setLastPage', 1)
-          commit('setMovies', {
-            movies: [],
-          })
-        } else {
-          commit('setLastPage', res.last_page)
-          commit('setMovies', {
-            movies: res.data,
-          })
-        }
-        return res.data
+    if (!res.data) {
+      commit('setLastPage', 1)
+      commit('setMovies', {
+        movies: [],
       })
-      .catch((error) => console.log(error))
+    } else {
+      commit('setLastPage', res.last_page)
+      commit('setMovies', {
+        movies: res.data,
+      })
+    }
+
+    return res.data
   },
-  async fetchNextPage({ commit, dispatch, state }, data) {
+  async fetchNextPage({ commit, dispatch, state, rootState }, data) {
+    const { axios } = rootState.dependencies
     let params = Object.assign({}, data.params)
     params = await dispatch('setDefaultParams', {
       params,
@@ -96,34 +91,24 @@ export const actions = {
 
     params.page = state.currentPage + 1
 
-    await this.$axios
-      .$get('/api/movies/search', {
-        params,
-      })
-      .then((res) => {
-        if (!res.data) return
+    const { data: res } = await axios.get('/api/movies/search', { params })
+    if (!res.data) return
 
-        commit('setCurrentPage', res.current_page)
-        commit('setLastPage', res.last_page)
-        commit('setMovies', {
-          movies: res.data,
-          push: true,
-        })
-      })
-      .catch((error) => console.log(error))
+    commit('setCurrentPage', res.current_page)
+    commit('setLastPage', res.last_page)
+    commit('setMovies', {
+      movies: res.data,
+      push: true,
+    })
   },
-  async filterMovies({ commit }, params) {
-    await this.$axios
-      .$get('/api/movies/search', {
-        params,
-      })
-      .then((res) => {
-        commit('setFirstRewatch', null) // no firstRewatch on filter
-        commit('setCurrentPage', res.current_page)
-        commit('setLastPage', res.last_page)
-        commit('setMovies', res.data)
-      })
-      .catch((error) => console.log(error))
+  async filterMovies({ commit, rootState }, params) {
+    const { axios } = rootState.dependencies
+    const { data: res } = await axios.get('/api/movies/search', { params })
+
+    commit('setFirstRewatch', null) // no firstRewatch on filter
+    commit('setCurrentPage', res.current_page)
+    commit('setLastPage', res.last_page)
+    commit('setMovies', res.data)
   },
   resetMoviesList({ commit }) {
     commit('setCurrentPage', 0)
@@ -132,17 +117,14 @@ export const actions = {
       movies: [],
     })
   },
-  setDefaultParams(context, data) {
+  setDefaultParams({ rootState }, data) {
     data.params = Object.assign({}, data.defaultParams, data.params)
 
+    const userOptions = rootState.dependencies.auth.$state.user?.user_options
     if (!data.params.order)
-      data.params.order = this.$auth.$state.user.user_options
-        ? this.$auth.$state.user.user_options.list_order
-        : null
+      data.params.order = userOptions ? userOptions.list_order : null
     if (!data.params.order_by)
-      data.params.order_by = this.$auth.$state.user.user_options
-        ? this.$auth.$state.user.user_options.list_order_by
-        : null
+      data.params.order_by = userOptions ? userOptions.list_order_by : null
 
     return data.params
   },

@@ -4,13 +4,13 @@
       <div class="logo__wrapper">
         <img
           class="logo"
-          src="~/static/images/logo.svg"
+          src="/images/logo.svg"
           alt="Logo My Precious"
           width="243"
           height="50"
         />
       </div>
-      <nuxt />
+      <slot />
     </div>
   </div>
 </template>

@@ -1,4 +1,4 @@
-export default (axios) => ({
+export default (axios, { apiKey, language }) => ({
   // ================================
   // Retrieve movie by its id
   // Extend response with more data in extendResponse
@@ -7,8 +7,8 @@ export default (axios) => ({
     return axios
       .get(`/movie/${id}`, {
         params: {
-          api_key: process.env.TMDB_KEY,
-          language: process.env.APP_LANG,
+          api_key: apiKey,
+          language,
           append_to_response: extendResponse,
         },
       })
@@ -23,8 +23,8 @@ export default (axios) => ({
     return axios
       .get('/search/movie', {
         params: {
-          api_key: process.env.TMDB_KEY,
-          language: process.env.APP_LANG,
+          api_key: apiKey,
+          language,
           query: queryString,
         },
       })

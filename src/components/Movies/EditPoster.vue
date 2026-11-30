@@ -33,7 +33,12 @@ export default {
       type: String,
       default: null,
     },
+    resetVersion: {
+      type: Number,
+      default: 0,
+    },
   },
+  emits: ['update-file'],
   data() {
     return {
       file: null,
@@ -44,7 +49,7 @@ export default {
   computed: {
     image() {
       return this.movieImage
-        ? process.env.POSTER_STORAGE_URL + this.movieImage
+        ? this.$config.public.posterStorageUrl + this.movieImage
         : '/images/poster_default.png'
     },
     previewSrc: function () {
@@ -57,8 +62,10 @@ export default {
       else return '/images/poster_default.png'
     },
   },
-  created: function () {
-    this.$parent.$on('resetFilePreview', this.resetFilePreview)
+  watch: {
+    resetVersion() {
+      this.resetFilePreview()
+    },
   },
   methods: {
     addFile() {
@@ -66,7 +73,7 @@ export default {
     },
     processFile(event) {
       this.file = event.target.files[0]
-      this.$emit('updateFile', this.file)
+      this.$emit('update-file', this.file)
       this.loadFilePreview()
     },
     async loadFilePreview() {
@@ -83,12 +90,12 @@ export default {
     removePoster: function () {
       this.file = null
       this.hasImage = false
-      this.$emit('updateFile', null)
+      this.$emit('update-file', null)
     },
     resetFilePreview: function () {
       this.hasImage = true
       this.filePreview = null
-      this.$emit('updateFile', null)
+      this.$emit('update-file', null)
     },
   },
 }

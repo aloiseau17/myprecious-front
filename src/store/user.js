@@ -1,19 +1,29 @@
 export const actions = {
-  async updateSettings(context, data) {
-    await this.$axios
-      .$patch('/api/user-options', data)
-      .catch((error) => console.log(error))
+  async updateSettings({ rootState }, data) {
+    await rootState.dependencies.axios.patch('/api/user-options', data)
   },
-  async updateEmail(context, data) {
-    return await this.$axios.$patch('/api/user-email', data).catch((error) => {
-      return error.response
-    })
+  async updateEmail({ rootState }, data) {
+    try {
+      const { data: responseData } = await rootState.dependencies.axios.patch(
+        '/api/user-email',
+        data
+      )
+      return responseData
+    } catch (error) {
+      if (error.response) return error.response
+      throw error
+    }
   },
-  async updatePassword(context, data) {
-    return await this.$axios
-      .$patch('/api/user-password', data)
-      .catch((error) => {
-        return error.response
-      })
+  async updatePassword({ rootState }, data) {
+    try {
+      const { data: responseData } = await rootState.dependencies.axios.patch(
+        '/api/user-password',
+        data
+      )
+      return responseData
+    } catch (error) {
+      if (error.response) return error.response
+      throw error
+    }
   },
 }

@@ -7,7 +7,7 @@
     <p v-if="sent">We have e-mailed your password reset link!</p>
 
     <form
-      :class="{ 'form--error': $v.$error }"
+      :class="{ 'form--error': v$.$error }"
       class="form"
       @submit.prevent="reset"
     >
@@ -19,21 +19,20 @@
         <label for="email">Enter your account e-mail:</label>
         <input
           id="email"
-          v-model.trim="email"
+          v-model.trim="form.email"
           name="email"
           type="text"
-          placehold="you@email.com"
-          @blur="$v.email.$touch()"
+          placeholder="you@email.com"
+          @blur="v$.email.$touch()"
         />
-        />
-        <div v-if="$v.email.$dirty && !$v.email.required" class="error">
+        <div v-if="v$.email.$dirty && v$.email.required.$invalid" class="error">
           Field is required
         </div>
       </div>
 
       <div class="form__footer">
         <button
-          :disable="isloading"
+          :disabled="isloading"
           :class="{ loading: isloading }"
           class="btn"
           type="submit"
@@ -47,50 +46,43 @@
   </div>
 </template>
 
-<script>
-import { required } from 'vuelidate/lib/validators'
+<script setup>
+import { reactive, ref } from 'vue'
+import { useVuelidate } from '@vuelidate/core'
+import { required } from '@vuelidate/validators'
 
-export default {
-  auth: false,
-  layout: 'form',
-  data() {
-    return {
-      sent: false,
-      email: null,
-      error: null,
-      isloading: false,
-    }
-  },
-  validations: {
-    email: {
-      required,
-    },
-  },
-  methods: {
-    async reset() {
-      this.error = null
-      this.sent = false
+definePageMeta({ layout: 'form', auth: false })
 
-      this.$v.$touch()
-      if (this.$v.$invalid) return
+const form = reactive({ email: null })
+const sent = ref(false)
+const error = ref(null)
+const isloading = ref(false)
+const v$ = useVuelidate({ email: { required } }, form)
+const { $axios } = useNuxtApp()
+const config = useRuntimeConfig()
 
-      this.isloading = true
+async function reset() {
+  error.value = null
+  sent.value = false
+  v$.value.$touch()
 
-      let data = {
-        email: this.email,
-        url: process.env.APP_URL + '/reset-password',
-      }
+  if (v$.value.$invalid) return
 
-      await this.$axios
-        .$post('/api/password/email', data)
-        .then(() => {
-          this.isloading = false
-          this.sent = true
-        })
-        .catch(() => {
-          // console.log(error.response.data)
-        })
-    },
-  },
+  isloading.value = true
+  try {
+    await $axios.$post('/api/password/email', {
+      email: form.email,
+      url: config.public.appUrl + '/reset-password',
+    })
+    sent.value = true
+  } catch (requestError) {
+    const responseData = requestError.response?.data
+    error.value =
+      typeof responseData === 'string'
+        ? responseData
+        : responseData?.message || requestError.message
+  } finally {
+    isloading.value = false
+  }
 }
 </script>

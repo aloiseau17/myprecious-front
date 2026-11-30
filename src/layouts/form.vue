@@ -2,7 +2,7 @@
   <div class="app form-page">
     <MainMenu />
     <div class="content">
-      <nuxt />
+      <slot />
     </div>
   </div>
 </template>

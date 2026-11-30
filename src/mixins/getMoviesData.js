@@ -21,7 +21,7 @@ export default {
 
         this.duration = data.runtime ? data.runtime : ''
 
-        this.poster_link = process.env.TMDB_IMAGE_PATH + data.poster_path
+        this.poster_link = this.$config.public.tmdbImagePath + data.poster_path
 
         let typeList = data.genres.reduce((list, genre) => {
           return [...list, genre.name]

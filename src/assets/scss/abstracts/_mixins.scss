@@ -2,6 +2,9 @@
 // This file contains all application-wide Sass mixins.
 // -----------------------------------------------------------------------------
 
+@use 'sass:map';
+@use 'variables' as *;
+
 /// Media Queries
 /// @author Jonathan Suh
 /// @param {String} $mq-breakpoint - Breakpoint name
@@ -11,8 +14,8 @@
 @mixin mq($mq-breakpoint, $direction: 'up', $mq-breakpoints: $breakpoints) {
   // If $mq-breakpoint is a key that exists in
   // $mq-breakpoints, get and use the value
-  @if map-has-key($mq-breakpoints, $mq-breakpoint) {
-    $mq-breakpoint: map-get($mq-breakpoints, $mq-breakpoint);
+  @if map.has-key($mq-breakpoints, $mq-breakpoint) {
+    $mq-breakpoint: map.get($mq-breakpoints, $mq-breakpoint);
 
     @if $direction == up {
       @media screen and (min-width: #{$mq-breakpoint}) {

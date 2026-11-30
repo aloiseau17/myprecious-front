@@ -111,6 +111,7 @@
 <script>
 export default {
   name: 'Filters',
+  emits: ['filter-movies'],
   data() {
     return {
       filters: {

@@ -143,7 +143,7 @@
     <nuxt-link class="logo__wrapper" to="/movies">
       <img
         class="logo"
-        src="~/static/images/logo.svg"
+        src="/images/logo.svg"
         alt="My Precious - movie library"
         width="226"
         height="40"

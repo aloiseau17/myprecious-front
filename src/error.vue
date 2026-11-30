@@ -27,7 +27,6 @@
 
 <script>
 export default {
-  layout: 'form',
   name: 'NuxtError',
   props: {
     error: {
@@ -35,17 +34,9 @@ export default {
       default: null,
     },
   },
-  computed: {
-    statusCode() {
-      return (this.error && this.error.statusCode) || 500
-    },
-    message() {
-      return this.error.message || `<%= messages.client_error %>`
-    },
-  },
-  head() {
-    return {
-      title: this.message,
+  setup(props) {
+    useHead(() => ({
+      title: props.error?.message || 'An unexpected error occurred',
       meta: [
         {
           name: 'viewport',
@@ -53,7 +44,15 @@ export default {
             'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no',
         },
       ],
-    }
+    }))
+  },
+  computed: {
+    statusCode() {
+      return (this.error && this.error.statusCode) || 500
+    },
+    message() {
+      return this.error?.message || 'An unexpected error occurred'
+    },
   },
 }
 </script>

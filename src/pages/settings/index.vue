@@ -33,7 +33,6 @@
 
 <script>
 export default {
-  layout: 'form',
   data() {
     return {
       orderSelected: null,
@@ -79,4 +78,8 @@ export default {
     },
   },
 }
+</script>
+
+<script setup>
+definePageMeta({ layout: 'form' })
 </script>

@@ -57,7 +57,8 @@
           >
             Types:
             <strong v-for="(type, index) in movie.types" :key="type.id">
-              {{ type.name | coma(index, movie.types.length) }}
+              {{ type.name
+              }}<span v-if="index + 1 < movie.types.length">, </span>
             </strong>
           </li>
           <li v-if="movie.actor" class="movie__infos__item movie__director">
@@ -82,29 +83,18 @@
 import Picto from '~/components/Movies/Picto'
 
 export default {
-  layout: 'form',
   components: { Picto },
-  async asyncData({ route, $axios }) {
-    let movie = await $axios
-      .$get('/api/movies/' + route.params.id)
-      .then((res) => {
-        return res
-      })
-      .catch((error) => console.log(error))
+  async setup() {
+    const route = useRoute()
+    const { $axios } = useNuxtApp()
+    const movie = await $axios.$get('/api/movies/' + route.params.id)
 
-    return {
-      movie,
-    }
-  },
-  data() {
-    return {
-      movie: null,
-    }
+    return { movie }
   },
   computed: {
     image() {
       return this.movie.image
-        ? process.env.POSTER_STORAGE_URL + this.movie.image
+        ? this.$config.public.posterStorageUrl + this.movie.image
         : '/images/poster_default.png'
     },
     lastPage() {
@@ -112,6 +102,10 @@ export default {
     },
   },
 }
+</script>
+
+<script setup>
+definePageMeta({ layout: 'form' })
 </script>
 
 <style scoped lang="scss">

@@ -1,4 +1,4 @@
-FROM node:14
+FROM node:24
 
 ARG USER_ID=1000
 ARG GROUP_ID=1000
@@ -14,9 +14,9 @@ USER user
 
 WORKDIR /app
 
-COPY package.json /app
+COPY package.json package-lock.json /app
 
-RUN npm install && npm cache clean --force
+RUN npm ci && npm cache clean --force
 
 COPY . /app
 

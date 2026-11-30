@@ -2,7 +2,7 @@
   <div :class="currentRoute" class="app default-page">
     <MainMenu />
     <div class="content">
-      <nuxt />
+      <slot />
     </div>
   </div>
 </template>

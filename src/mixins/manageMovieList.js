@@ -7,6 +7,7 @@ export default {
       let movies = await this.$store.dispatch('movies/fetchMovies', {
         params,
         newFirstRandom,
+        listPath: this.$route.path,
       })
 
       return movies

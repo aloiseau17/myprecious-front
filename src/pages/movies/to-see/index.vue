@@ -32,10 +32,7 @@ export default {
   mixins: [ManageMovieList],
   async setup() {
     const { $store: store } = useNuxtApp()
-    const route = useRoute()
-
-    // get previous page data
-    let savedPage = store.getters['navigation/getSavedPage']
+    const listPath = '/movies/to-see'
 
     // Define parameters use for first movie catch
     // and then pagination and filter
@@ -44,19 +41,21 @@ export default {
       seen: 0,
     }
 
-    let hasMovies = false
+    await callOnce(
+      'movies-to-see-list',
+      async () => {
+        const hasMovies =
+          store.getters['movies/getListPath'] === listPath &&
+          store.getters['movies/hasMovies']
 
-    // If last page is the current one
-    // Then get existing movies to avoid new requests
-    if (route.path === savedPage.path) {
-      hasMovies = store.getters['movies/hasMovies']
-    }
-
-    // If there isn't movies, proceed fresh request
-    if (!hasMovies)
-      await store.dispatch('movies/fetchMovies', {
-        params: defaultParams,
-      })
+        if (!hasMovies)
+          await store.dispatch('movies/fetchMovies', {
+            params: defaultParams,
+            listPath,
+          })
+      },
+      { mode: 'navigation' }
+    )
 
     return { defaultParams }
   },

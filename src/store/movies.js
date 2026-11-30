@@ -3,6 +3,7 @@ export const state = () => ({
   defaultParams: {},
   firstRewatch: null,
   lastPage: 1,
+  listPath: null,
   movies: [],
 })
 
@@ -18,6 +19,9 @@ export const mutations = {
   },
   setLastPage(state, last) {
     state.lastPage = last
+  },
+  setListPath(state, path) {
+    state.listPath = path
   },
   setMovies(state, data) {
     if (data.push) state.movies = state.movies.concat(data.movies)
@@ -77,6 +81,8 @@ export const actions = {
       })
     }
 
+    commit('setListPath', data.listPath)
+
     return res.data
   },
   async fetchNextPage({ commit, dispatch, state, rootState }, data) {
@@ -113,6 +119,7 @@ export const actions = {
   resetMoviesList({ commit }) {
     commit('setCurrentPage', 0)
     commit('setLastPage', 1)
+    commit('setListPath', null)
     commit('setMovies', {
       movies: [],
     })
@@ -133,6 +140,9 @@ export const actions = {
 export const getters = {
   hasMovies(state) {
     return state.movies.length > 0
+  },
+  getListPath(state) {
+    return state.listPath
   },
   getFirstRewatch(state) {
     return state.firstRewatch

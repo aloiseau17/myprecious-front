@@ -216,25 +216,32 @@ export default {
   async setup() {
     const route = useRoute()
     const { $axios } = useNuxtApp()
-    const movie = await $axios.$get('/api/movies/' + route.params.id)
+    const { data: movie, error } = await useAsyncData(
+      () => `movie-edit-${route.params.id}`,
+      () => $axios.$get('/api/movies/' + route.params.id)
+    )
+
+    if (error.value) throw error.value
+
+    const movieData = movie.value
 
     return {
-      movieId: movie.id,
-      title: movie.title,
-      director: movie.director ? movie.director.name : null,
+      movieId: movieData.id,
+      title: movieData.title,
+      director: movieData.director ? movieData.director.name : null,
       types:
-        movie.types.length > 0
-          ? movie.types.map((type) => type.name).join(';')
+        movieData.types.length > 0
+          ? movieData.types.map((type) => type.name).join(';')
           : null,
-      image: movie.image,
-      seen: movie.seen ? true : false,
-      rating: movie.rating || 'empty',
-      possessionState: movie.possession_state || 'empty',
+      image: movieData.image,
+      seen: movieData.seen ? true : false,
+      rating: movieData.rating || 'empty',
+      possessionState: movieData.possession_state || 'empty',
       file: null,
       file_remove: null,
       poster_link: null,
-      duration: movie.duration,
-      actor: movie.actor,
+      duration: movieData.duration,
+      actor: movieData.actor,
     }
   },
   data() {

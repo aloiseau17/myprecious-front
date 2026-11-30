@@ -22,6 +22,8 @@ export default [
         defineNuxtRouteMiddleware: 'readonly',
         definePageMeta: 'readonly',
         navigateTo: 'readonly',
+        callOnce: 'readonly',
+        useAsyncData: 'readonly',
         useRoute: 'readonly',
         useHead: 'readonly',
         useNuxtApp: 'readonly',

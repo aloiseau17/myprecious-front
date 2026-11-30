@@ -87,7 +87,12 @@ export default {
   async setup() {
     const route = useRoute()
     const { $axios } = useNuxtApp()
-    const movie = await $axios.$get('/api/movies/' + route.params.id)
+    const { data: movie, error } = await useAsyncData(
+      () => `movie-detail-${route.params.id}`,
+      () => $axios.$get('/api/movies/' + route.params.id)
+    )
+
+    if (error.value) throw error.value
 
     return { movie }
   },

@@ -1,0 +1,20 @@
+# Project instructions
+
+## Project and stack
+
+- This repository is the Nuxt 4/Vue frontend for My Precious. The backend is a separate API.
+- The app uses JavaScript, Element Plus, Axios, Vuex, and Sass. Follow the patterns already used in the relevant files.
+- Application source lives in `src/`; Nuxt is configured with `src/` as its source directory.
+
+## Implementation
+
+- Prefer straightforward, readable changes over clever or unnecessary abstractions.
+- Keep frontend work in this repository; do not assume backend API behavior or make backend changes here.
+- Reuse the existing Axios and authentication plugins for API calls and token handling.
+- Keep credentials and environment-specific values out of source control. Use the existing `.env.dev` configuration.
+- Do not edit generated output or installed dependencies such as `.nuxt/`, `.output/`, or `node_modules/`.
+
+## Validation
+
+- Run `npm run lint` after code changes. Run `npm run build` when changes affect Nuxt configuration, dependencies, or application build behavior.
+- There is currently no test script in `package.json`; do not assume a test suite exists.

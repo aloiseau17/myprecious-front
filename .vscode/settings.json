@@ -2,7 +2,7 @@
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
-},
+  },
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "files.eol": "\n",
   "files.encoding": "utf8",

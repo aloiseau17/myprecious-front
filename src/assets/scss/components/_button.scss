@@ -12,7 +12,10 @@
 
   border: 2px solid transparent;
   cursor: pointer;
-  transition: border 0.3s, color 0.3s, background 0.3s;
+  transition:
+    border 0.3s,
+    color 0.3s,
+    background 0.3s;
 
   @include on-event {
     color: $second-color;

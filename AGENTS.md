@@ -22,3 +22,17 @@
 
 - Run `npm run lint` and `npm run format` after code changes. Run `npm run typecheck` to validate TypeScript. Run `npm test` for Vitest tests.
 - Write focused component tests as `*.test.ts` files under `src/`, using Vitest, Vue Test Utils, and jsdom. Run `npm run build` when changes affect Nuxt configuration, dependencies, or application build behavior.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the default five-label triage vocabulary. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Use the single-context layout: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

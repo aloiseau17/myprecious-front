@@ -23,25 +23,24 @@ import { computed } from 'vue'
 import MovieItem from '~/components/Movies/MovieItem'
 import Filters from '~/components/Movies/Filters'
 import { useManageMovieList } from '~/composables/useManageMovieList'
+import { useMoviesStore } from '~/stores/movies'
 
-const { $store } = useNuxtApp()
+const moviesStore = useMoviesStore()
 const listPath = '/movies/own'
 const defaultParams = {
   number: 10,
   possession_state: 'own',
 }
 const { filterMovies } = useManageMovieList(defaultParams)
-const movies = computed(() => $store.state.movies.movies)
+const movies = computed(() => moviesStore.movies)
 
 await callOnce(
   'movies-owned-list',
   async () => {
-    const hasMovies =
-      $store.getters['movies/getListPath'] === listPath &&
-      $store.getters['movies/hasMovies']
+    const hasMovies = moviesStore.listPath === listPath && moviesStore.hasMovies
 
     if (!hasMovies)
-      await $store.dispatch('movies/fetchMovies', {
+      await moviesStore.fetchMovies({
         params: defaultParams,
         listPath,
       })

@@ -1,14 +1,19 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
+import { useFiltersStore } from '~/stores/filters'
+import { useMoviesStore } from '~/stores/movies'
+import { useNavigationStore } from '~/stores/navigation'
 
 export function useManageMovieList(defaultParams) {
-  const { $store } = useNuxtApp()
+  const filtersStore = useFiltersStore()
+  const moviesStore = useMoviesStore()
+  const navigationStore = useNavigationStore()
   const route = useRoute()
 
   async function filterMovies(data, newFirstRandom = false) {
     const params = Object.assign({}, defaultParams, data)
 
-    return await $store.dispatch('movies/fetchMovies', {
+    return await moviesStore.fetchMovies({
       params,
       newFirstRandom,
       listPath: route.path,
@@ -22,19 +27,17 @@ export function useManageMovieList(defaultParams) {
 
     if (!bottomOfWindow) return
 
-    const filterValues = $store.getters['filters/getValues']
+    const filterValues = filtersStore.values
     const params = Object.assign({}, defaultParams, filterValues)
 
-    $store.dispatch('movies/fetchNextPage', {
-      params,
-    })
+    moviesStore.fetchNextPage({ params })
   }
 
   onMounted(() => window.addEventListener('scroll', handleScroll))
   onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll))
 
   onBeforeRouteLeave((to, from) => {
-    $store.dispatch('navigation/savePage', {
+    navigationStore.savePage({
       path: from.path,
       query: undefined,
     })

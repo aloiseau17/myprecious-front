@@ -25,10 +25,12 @@ import { computed } from 'vue'
 import EmailForm from '~/components/User/EmailForm'
 import PasswordForm from '~/components/User/PasswordForm'
 
+import { useNavigationStore } from '~/stores/navigation'
+
 definePageMeta({ layout: 'form' })
 
-const { $store } = useNuxtApp()
-const lastPage = computed(() => $store.getters['navigation/getSavedPage'])
+const navigationStore = useNavigationStore()
+const lastPage = computed(() => navigationStore.savedPage)
 </script>
 
 <style scoped lang="scss">

@@ -26,25 +26,24 @@ import MovieItem from '~/components/Movies/MovieItem'
 import NoMovie from '~/components/Movies/NoMovie'
 import Filters from '~/components/Movies/Filters'
 import { useManageMovieList } from '~/composables/useManageMovieList'
+import { useMoviesStore } from '~/stores/movies'
 
-const { $store } = useNuxtApp()
+const moviesStore = useMoviesStore()
 const listPath = '/movies/to-see'
 const defaultParams = {
   number: 10,
   seen: 0,
 }
 const { filterMovies } = useManageMovieList(defaultParams)
-const movies = computed(() => $store.state.movies.movies)
+const movies = computed(() => moviesStore.movies)
 
 await callOnce(
   'movies-to-see-list',
   async () => {
-    const hasMovies =
-      $store.getters['movies/getListPath'] === listPath &&
-      $store.getters['movies/hasMovies']
+    const hasMovies = moviesStore.listPath === listPath && moviesStore.hasMovies
 
     if (!hasMovies)
-      await $store.dispatch('movies/fetchMovies', {
+      await moviesStore.fetchMovies({
         params: defaultParams,
         listPath,
       })

@@ -50,8 +50,9 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useUserStore } from '~/stores/user'
 
-const { $store } = useNuxtApp()
+const userStore = useUserStore()
 const old_password = ref(null)
 const password = ref(null)
 const password_confirmation = ref(null)
@@ -69,7 +70,7 @@ async function updateUserSettings() {
     password: password.value,
     password_confirmation: password_confirmation.value,
   }
-  const responseError = await $store.dispatch('user/updatePassword', data)
+  const responseError = await userStore.updatePassword(data)
 
   loading.value = false
 

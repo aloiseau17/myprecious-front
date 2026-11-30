@@ -82,11 +82,13 @@
 <script setup>
 import { computed } from 'vue'
 import Picto from '~/components/Movies/Picto'
+import { useNavigationStore } from '~/stores/navigation'
 
 definePageMeta({ layout: 'form' })
 
 const route = useRoute()
-const { $axios, $store } = useNuxtApp()
+const { $axios } = useNuxtApp()
+const navigationStore = useNavigationStore()
 const config = useRuntimeConfig()
 const { data: movie, error } = await useAsyncData(
   () => `movie-detail-${route.params.id}`,
@@ -100,7 +102,7 @@ const image = computed(() =>
     ? config.public.posterStorageUrl + movie.value.image
     : '/images/poster_default.png'
 )
-const lastPage = computed(() => $store.getters['navigation/getSavedPage'])
+const lastPage = computed(() => navigationStore.savedPage)
 </script>
 
 <style scoped lang="scss">

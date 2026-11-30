@@ -3,7 +3,7 @@
 ## Project and stack
 
 - This repository is the Nuxt 4/Vue frontend for My Precious. The backend is a separate API.
-- The app uses JavaScript, Element Plus, Axios, Vuex, and Sass. Follow the patterns already used in the relevant files.
+- The app uses JavaScript, Element Plus, Axios, Pinia, and Sass. Follow the patterns already used in the relevant files.
 - Application source lives in `src/`; Nuxt is configured with `src/` as its source directory.
 
 ## Implementation

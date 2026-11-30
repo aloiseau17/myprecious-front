@@ -110,9 +110,12 @@
 
 <script setup>
 import { reactive, ref, watch } from 'vue'
+import { useFiltersStore } from '~/stores/filters'
+import { useNavigationStore } from '~/stores/navigation'
 
 const emit = defineEmits(['filter-movies'])
-const { $store } = useNuxtApp()
+const filtersStore = useFiltersStore()
+const navigationStore = useNavigationStore()
 const route = useRoute()
 
 const filters = reactive({
@@ -128,9 +131,9 @@ watch(open, (newValue) => {
   else document.documentElement.style.overflowY = 'auto'
 })
 
-const savedPage = $store.getters['navigation/getSavedPage']
+const savedPage = navigationStore.savedPage
 if (route.path === savedPage.path) {
-  const filterValues = $store.getters['filters/getValues']
+  const filterValues = filtersStore.values
   for (const value in filterValues) filters[value] = filterValues[value]
 }
 
@@ -142,7 +145,7 @@ function filter() {
       return obj
     }, {})
 
-  $store.dispatch('filters/saveValues', dataSent)
+  filtersStore.saveValues(dataSent)
   emit('filter-movies', dataSent)
   open.value = false
 }

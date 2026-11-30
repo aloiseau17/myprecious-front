@@ -201,6 +201,8 @@ import { ref, watch } from 'vue'
 import EditPoster from '~/components/Movies/EditPoster'
 import { ElAutocomplete } from 'element-plus'
 import { useGetMoviesData } from '~/composables/useGetMoviesData'
+import { useMoviesStore } from '~/stores/movies'
+import { useNavigationStore } from '~/stores/navigation'
 import 'element-plus/dist/index.css'
 
 definePageMeta({ layout: 'form' })
@@ -218,7 +220,9 @@ const seen = ref(false)
 const possessionState = ref('empty')
 const errors = ref(null)
 const loading = ref(false)
-const { $axios, $store } = useNuxtApp()
+const { $axios } = useNuxtApp()
+const moviesStore = useMoviesStore()
+const navigationStore = useNavigationStore()
 const { autocompleteTitle, getMovie } = useGetMoviesData({
   title,
   director,
@@ -252,8 +256,8 @@ async function addMovie() {
   await $axios
     .$post('/api/movies', formData)
     .then(() => {
-      $store.dispatch('movies/resetMoviesList')
-      const savedPage = $store.getters['navigation/getSavedPage']
+      moviesStore.resetMoviesList()
+      const savedPage = navigationStore.savedPage
       const destination = savedPage ? savedPage.path : '/movies'
       navigateTo({ path: destination })
     })

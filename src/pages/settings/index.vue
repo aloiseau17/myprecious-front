@@ -33,12 +33,18 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useMoviesStore } from '~/stores/movies'
+import { useNavigationStore } from '~/stores/navigation'
+import { useUserStore } from '~/stores/user'
 
 definePageMeta({ layout: 'form' })
 
-const { $auth, $store } = useNuxtApp()
+const { $auth } = useNuxtApp()
+const moviesStore = useMoviesStore()
+const navigationStore = useNavigationStore()
+const userStore = useUserStore()
 const orderSelected = ref(null)
-const lastPage = computed(() => $store.getters['navigation/getSavedPage'])
+const lastPage = computed(() => navigationStore.savedPage)
 const user = computed(() => $auth.$state.user)
 const order = computed(() => {
   if (!user.value.user_options) return 'created_at__desc'
@@ -60,12 +66,12 @@ async function updateUserSettings() {
     list_order_by: newData[0],
     list_order: newData[1],
   }
-  await $store.dispatch('user/updateSettings', data)
+  await userStore.updateSettings(data)
   await $auth.fetchUser() // update auth store
 
-  $store.dispatch('movies/resetMoviesList')
+  moviesStore.resetMoviesList()
   await navigateTo({
-    path: $store.getters['navigation/getSavedPage']['path'],
+    path: navigationStore.savedPage.path,
   })
 }
 </script>

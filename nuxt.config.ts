@@ -11,6 +11,8 @@ export default defineNuxtConfig({
     public: 'src/static',
   },
 
+  modules: ['@pinia/nuxt'],
+
   app: {
     head: {
       title: 'myprecious-front',

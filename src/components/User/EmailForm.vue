@@ -36,8 +36,10 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useUserStore } from '~/stores/user'
 
-const { $auth, $store } = useNuxtApp()
+const { $auth } = useNuxtApp()
+const userStore = useUserStore()
 const email = ref($auth.$state.user.email)
 const loading = ref(false)
 const errors = ref(null)
@@ -51,7 +53,7 @@ async function updateUserSettings() {
   const data = {
     email: email.value,
   }
-  const responseError = await $store.dispatch('user/updateEmail', data)
+  const responseError = await userStore.updateEmail(data)
 
   loading.value = false
 

@@ -152,13 +152,8 @@
   </nav>
 </template>
 
-<script>
+<script setup>
 import SettingsMenu from '~/components/Navigation/SettingsMenu'
-
-export default {
-  name: 'MainMenu',
-  components: { SettingsMenu },
-}
 </script>
 
 <style scoped lang="scss">

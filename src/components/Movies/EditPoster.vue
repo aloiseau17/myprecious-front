@@ -5,7 +5,7 @@
     <div class="poster" @click="addFile">
       <input
         id="file"
-        ref="poster-file"
+        ref="posterFile"
         name="file"
         class="poster__file"
         type="file"
@@ -21,83 +21,83 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'EditPoster',
-  props: {
-    moviePoster: {
-      type: String,
-      default: null,
-    },
-    movieImage: {
-      type: String,
-      default: null,
-    },
-    resetVersion: {
-      type: Number,
-      default: 0,
-    },
-  },
-  emits: ['update-file'],
-  data() {
-    return {
-      file: null,
-      filePreview: null,
-      hasImage: this.movieImage ? true : false,
-    }
-  },
-  computed: {
-    image() {
-      return this.movieImage
-        ? this.$config.public.posterStorageUrl + this.movieImage
-        : '/images/poster_default.png'
-    },
-    previewSrc: function () {
-      if (!this.hasImage) return '/images/poster_default.png'
+<script setup>
+import { computed, ref, watch } from 'vue'
 
-      if (this.file && this.filePreview) return this.filePreview
-      else if (this.moviePoster || (this.file && !this.filePreview))
-        return this.moviePoster
-      else if (this.movieImage) return this.image
-      else return '/images/poster_default.png'
-    },
+const props = defineProps({
+  moviePoster: {
+    type: String,
+    default: null,
   },
-  watch: {
-    resetVersion() {
-      this.resetFilePreview()
-    },
+  movieImage: {
+    type: String,
+    default: null,
   },
-  methods: {
-    addFile() {
-      this.$refs['poster-file'].click()
-    },
-    processFile(event) {
-      this.file = event.target.files[0]
-      this.$emit('update-file', this.file)
-      this.loadFilePreview()
-    },
-    async loadFilePreview() {
-      if (!this.file) return null
+  resetVersion: {
+    type: Number,
+    default: 0,
+  },
+})
+const emit = defineEmits(['update-file'])
 
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        this.filePreview = e.target.result
-        this.hasImage = true
-      }
+const config = useRuntimeConfig()
+const posterFile = ref(null)
+const file = ref(null)
+const filePreview = ref(null)
+const hasImage = ref(Boolean(props.movieImage))
 
-      reader.readAsDataURL(this.file)
-    },
-    removePoster: function () {
-      this.file = null
-      this.hasImage = false
-      this.$emit('update-file', null)
-    },
-    resetFilePreview: function () {
-      this.hasImage = true
-      this.filePreview = null
-      this.$emit('update-file', null)
-    },
-  },
+const image = computed(() =>
+  props.movieImage
+    ? config.public.posterStorageUrl + props.movieImage
+    : '/images/poster_default.png'
+)
+const previewSrc = computed(() => {
+  if (!hasImage.value) return '/images/poster_default.png'
+
+  if (file.value && filePreview.value) return filePreview.value
+  else if (props.moviePoster || (file.value && !filePreview.value))
+    return props.moviePoster
+  else if (props.movieImage) return image.value
+  else return '/images/poster_default.png'
+})
+
+watch(
+  () => props.resetVersion,
+  () => resetFilePreview()
+)
+
+function addFile() {
+  posterFile.value.click()
+}
+
+function processFile(event) {
+  file.value = event.target.files[0]
+  emit('update-file', file.value)
+  loadFilePreview()
+}
+
+async function loadFilePreview() {
+  if (!file.value) return null
+
+  const reader = new FileReader()
+  reader.onload = (event) => {
+    filePreview.value = event.target.result
+    hasImage.value = true
+  }
+
+  reader.readAsDataURL(file.value)
+}
+
+function removePoster() {
+  file.value = null
+  hasImage.value = false
+  emit('update-file', null)
+}
+
+function resetFilePreview() {
+  hasImage.value = true
+  filePreview.value = null
+  emit('update-file', null)
 }
 </script>
 

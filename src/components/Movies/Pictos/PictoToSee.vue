@@ -21,12 +21,6 @@
   </svg>
 </template>
 
-<script>
-export default {
-  name: 'PictoToSee',
-}
-</script>
-
 <style scoped lang="scss">
 .picto {
   &.active.see &__background {

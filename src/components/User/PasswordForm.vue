@@ -48,42 +48,34 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'PasswordForm',
-  data() {
-    return {
-      old_password: null,
-      password: null,
-      password_confirmation: null,
-      loading: false,
-      errors: null,
-      message: null,
-    }
-  },
-  methods: {
-    async updateUserSettings() {
-      this.loading = true
-      this.message = null
-      this.errors = null
+<script setup>
+import { ref } from 'vue'
 
-      let data = {
-        old_password: this.old_password,
-        password: this.password,
-        password_confirmation: this.password_confirmation,
-      }
-      let responseError = await this.$store.dispatch(
-        'user/updatePassword',
-        data
-      )
+const { $store } = useNuxtApp()
+const old_password = ref(null)
+const password = ref(null)
+const password_confirmation = ref(null)
+const loading = ref(false)
+const errors = ref(null)
+const message = ref(null)
 
-      this.loading = false
+async function updateUserSettings() {
+  loading.value = true
+  message.value = null
+  errors.value = null
 
-      if (responseError && responseError.data.errors) {
-        this.message = responseError.data.message
-        this.errors = responseError.data.errors
-      }
-    },
-  },
+  const data = {
+    old_password: old_password.value,
+    password: password.value,
+    password_confirmation: password_confirmation.value,
+  }
+  const responseError = await $store.dispatch('user/updatePassword', data)
+
+  loading.value = false
+
+  if (responseError && responseError.data.errors) {
+    message.value = responseError.data.message
+    errors.value = responseError.data.errors
+  }
 }
 </script>

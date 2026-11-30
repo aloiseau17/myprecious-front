@@ -34,37 +34,32 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'EmailForm',
-  data() {
-    return {
-      email: this.$auth.$state.user.email,
-      loading: false,
-      errors: null,
-      message: null,
-    }
-  },
-  methods: {
-    async updateUserSettings() {
-      this.loading = true
-      this.message = null
-      this.errors = null
+<script setup>
+import { ref } from 'vue'
 
-      let data = {
-        email: this.email,
-      }
-      let responseError = await this.$store.dispatch('user/updateEmail', data)
+const { $auth, $store } = useNuxtApp()
+const email = ref($auth.$state.user.email)
+const loading = ref(false)
+const errors = ref(null)
+const message = ref(null)
 
-      this.loading = false
+async function updateUserSettings() {
+  loading.value = true
+  message.value = null
+  errors.value = null
 
-      if (responseError.data.errors) {
-        this.message = responseError.data.message
-        this.errors = responseError.data.errors
-      } else {
-        await this.$auth.fetchUser() // update auth store
-      }
-    },
-  },
+  const data = {
+    email: email.value,
+  }
+  const responseError = await $store.dispatch('user/updateEmail', data)
+
+  loading.value = false
+
+  if (responseError.data.errors) {
+    message.value = responseError.data.message
+    errors.value = responseError.data.errors
+  } else {
+    await $auth.fetchUser() // update auth store
+  }
 }
 </script>

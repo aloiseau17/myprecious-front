@@ -7,9 +7,3 @@
     height="95"
   />
 </template>
-
-<script>
-export default {
-  name: 'Rewatch',
-}
-</script>

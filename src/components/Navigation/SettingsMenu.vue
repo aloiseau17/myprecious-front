@@ -52,31 +52,22 @@
   </nav>
 </template>
 
-<script>
-export default {
-  name: 'SettingsMenu',
-  data() {
-    return {
-      opened: false,
-    }
-  },
-  computed: {
-    menuState() {
-      return {
-        opened: this.opened,
-        closed: !this.opened,
-      }
-    },
-  },
-  methods: {
-    logout() {
-      this.$auth.logout()
-    },
-    toggleMenu() {
-      // console.log(window.innerWidth)
-      if (window.innerWidth < 992) this.opened = !this.opened
-    },
-  },
+<script setup>
+import { computed, ref } from 'vue'
+
+const { $auth } = useNuxtApp()
+const opened = ref(false)
+const menuState = computed(() => ({
+  opened: opened.value,
+  closed: !opened.value,
+}))
+
+function logout() {
+  $auth.logout()
+}
+
+function toggleMenu() {
+  if (window.innerWidth < 992) opened.value = !opened.value
 }
 </script>
 

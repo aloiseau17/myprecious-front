@@ -196,90 +196,78 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref, watch } from 'vue'
 import EditPoster from '~/components/Movies/EditPoster'
 import { ElAutocomplete } from 'element-plus'
+import { useGetMoviesData } from '~/composables/useGetMoviesData'
 import 'element-plus/dist/index.css'
-import GetMoviesData from '~/mixins/getMoviesData'
 
-export default {
-  components: {
-    ElAutocomplete,
-    EditPoster,
-  },
-  mixins: [GetMoviesData],
-  data() {
-    return {
-      title: '',
-      director: '',
-      types: '',
-      actor: '',
-      duration: '',
-      file: null,
-      filePreview: null,
-      poster_link: null,
-      resetVersion: 0,
-      rating: 'empty',
-      seen: false,
-      possessionState: 'empty',
-      errors: null,
-      loading: false,
-    }
-  },
-  watch: {
-    title(newData) {
-      // reset filePrewiew on movie change
-      if (!newData) this.resetVersion += 1
-    },
-  },
-  methods: {
-    async addMovie() {
-      if (this.loading) return
-
-      this.loading = true
-
-      var formData = new FormData()
-      formData.append('title', this.title)
-      formData.append('director', this.director)
-      formData.append('types', this.types)
-      formData.append('actor', this.actor)
-      formData.append('duration', this.duration)
-      formData.append('rating', this.rating)
-      formData.append('possession_state', this.possessionState)
-      formData.append('seen', this.seen)
-      if (this.poster_link) formData.append('poster_link', this.poster_link)
-      if (this.file) formData.append('file', this.file)
-
-      await this.$axios
-        .$post('/api/movies', formData)
-        .then(() => {
-          // reset movies list saved
-          this.$store.dispatch('movies/resetMoviesList')
-          // redirect to last page
-          let destination = this.$store.getters['navigation/getSavedPage']
-            ? this.$store.getters['navigation/getSavedPage']['path']
-            : '/movies'
-          this.$router.push({
-            path: destination,
-          })
-        })
-        .catch((error) => {
-          this.loading = false
-          this.errors = error.response.data.errors
-        })
-    },
-    newFile(file) {
-      this.file = file
-    },
-    possessionSelect(value) {
-      this.possessionState === value
-        ? (this.possessionState = 'empty')
-        : (this.possessionState = value)
-    },
-  },
-}
-</script>
-
-<script setup>
 definePageMeta({ layout: 'form' })
+
+const title = ref('')
+const director = ref('')
+const types = ref('')
+const actor = ref('')
+const duration = ref('')
+const file = ref(null)
+const poster_link = ref(null)
+const resetVersion = ref(0)
+const rating = ref('empty')
+const seen = ref(false)
+const possessionState = ref('empty')
+const errors = ref(null)
+const loading = ref(false)
+const { $axios, $store } = useNuxtApp()
+const { autocompleteTitle, getMovie } = useGetMoviesData({
+  title,
+  director,
+  types,
+  actor,
+  duration,
+  poster_link,
+})
+
+watch(title, (newData) => {
+  if (!newData) resetVersion.value += 1
+})
+
+async function addMovie() {
+  if (loading.value) return
+
+  loading.value = true
+
+  const formData = new FormData()
+  formData.append('title', title.value)
+  formData.append('director', director.value)
+  formData.append('types', types.value)
+  formData.append('actor', actor.value)
+  formData.append('duration', duration.value)
+  formData.append('rating', rating.value)
+  formData.append('possession_state', possessionState.value)
+  formData.append('seen', seen.value)
+  if (poster_link.value) formData.append('poster_link', poster_link.value)
+  if (file.value) formData.append('file', file.value)
+
+  await $axios
+    .$post('/api/movies', formData)
+    .then(() => {
+      $store.dispatch('movies/resetMoviesList')
+      const savedPage = $store.getters['navigation/getSavedPage']
+      const destination = savedPage ? savedPage.path : '/movies'
+      navigateTo({ path: destination })
+    })
+    .catch((error) => {
+      loading.value = false
+      errors.value = error.response.data.errors
+    })
+}
+
+function newFile(newFileValue) {
+  file.value = newFileValue
+}
+
+function possessionSelect(value) {
+  possessionState.value = possessionState.value === value ? 'empty' : value
+}
 </script>

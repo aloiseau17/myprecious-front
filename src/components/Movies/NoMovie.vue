@@ -12,12 +12,6 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'NoMovie',
-}
-</script>
-
 <style scoped lang="scss">
 .no-movie {
   text-align: center;

@@ -7,12 +7,8 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import MainMenu from '~/components/Navigation/MainMenu'
-
-export default {
-  components: { MainMenu },
-}
 </script>
 
 <style lang="scss">

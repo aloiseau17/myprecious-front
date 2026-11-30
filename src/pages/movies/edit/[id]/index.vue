@@ -201,111 +201,95 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref, watch } from 'vue'
 import EditPoster from '~/components/Movies/EditPoster'
 import { ElAutocomplete } from 'element-plus'
+import { useGetMoviesData } from '~/composables/useGetMoviesData'
 import 'element-plus/dist/index.css'
-import GetMoviesData from '~/mixins/getMoviesData'
 
-export default {
-  components: {
-    ElAutocomplete,
-    EditPoster,
-  },
-  mixins: [GetMoviesData],
-  async setup() {
-    const route = useRoute()
-    const { $axios } = useNuxtApp()
-    const { data: movie, error } = await useAsyncData(
-      () => `movie-edit-${route.params.id}`,
-      () => $axios.$get('/api/movies/' + route.params.id)
-    )
-
-    if (error.value) throw error.value
-
-    const movieData = movie.value
-
-    return {
-      movieId: movieData.id,
-      title: movieData.title,
-      director: movieData.director ? movieData.director.name : null,
-      types:
-        movieData.types.length > 0
-          ? movieData.types.map((type) => type.name).join(';')
-          : null,
-      image: movieData.image,
-      seen: movieData.seen ? true : false,
-      rating: movieData.rating || 'empty',
-      possessionState: movieData.possession_state || 'empty',
-      file: null,
-      file_remove: null,
-      poster_link: null,
-      duration: movieData.duration,
-      actor: movieData.actor,
-    }
-  },
-  data() {
-    return {
-      errors: null,
-      loading: false,
-      resetVersion: 0,
-    }
-  },
-  watch: {
-    title(newData) {
-      // reset filePrewiew on movie change
-      if (!newData) this.resetVersion += 1
-    },
-  },
-  methods: {
-    async updateMovie() {
-      var formData = new FormData()
-      formData.append('title', this.title)
-      formData.append('director', this.director)
-      formData.append('types', this.types)
-      formData.append('actor', this.actor)
-      formData.append('duration', this.duration)
-      formData.append('rating', this.rating)
-      formData.append('possession_state', this.possessionState)
-      formData.append('seen', this.seen)
-      if (this.file_remove) formData.append('file_remove', this.file_remove)
-      if (this.poster_link) formData.append('poster_link', this.poster_link)
-      if (this.file) formData.append('file', this.file)
-      // Require for laravel
-      formData.append('_method', 'patch')
-
-      await this.$axios
-        .$post('/api/movies/' + this.$route.params.id, formData)
-        .then(() => {
-          // reset movies list saved
-          this.$store.dispatch('movies/resetMoviesList')
-          this.$router.push({
-            path: `/movies/${this.$route.params.id}`,
-          })
-        })
-        .catch(() => (this.loading = false))
-    },
-    newFile(file) {
-      if (!file) {
-        this.file_remove = true
-      }
-
-      this.file = file
-    },
-    processFile(event) {
-      this.file = event.target.files[0]
-    },
-    possessionSelect(value) {
-      this.possessionState === value
-        ? (this.possessionState = 'empty')
-        : (this.possessionState = value)
-    },
-  },
-}
-</script>
-
-<script setup>
 definePageMeta({ layout: 'form' })
+
+const route = useRoute()
+const { $axios, $store } = useNuxtApp()
+const { data: movie, error: fetchError } = await useAsyncData(
+  () => `movie-edit-${route.params.id}`,
+  () => $axios.$get('/api/movies/' + route.params.id)
+)
+
+if (fetchError.value) throw fetchError.value
+
+const movieData = movie.value
+const movieId = ref(movieData.id)
+const title = ref(movieData.title)
+const director = ref(movieData.director ? movieData.director.name : null)
+const types = ref(
+  movieData.types.length > 0
+    ? movieData.types.map((type) => type.name).join(';')
+    : null
+)
+const image = ref(movieData.image)
+const seen = ref(movieData.seen ? true : false)
+const rating = ref(movieData.rating || 'empty')
+const possessionState = ref(movieData.possession_state || 'empty')
+const file = ref(null)
+const file_remove = ref(null)
+const poster_link = ref(null)
+const duration = ref(movieData.duration)
+const actor = ref(movieData.actor)
+const errors = ref(null)
+const loading = ref(false)
+const resetVersion = ref(0)
+const { autocompleteTitle, getMovie } = useGetMoviesData({
+  title,
+  director,
+  types,
+  actor,
+  duration,
+  poster_link,
+})
+
+watch(title, (newData) => {
+  if (!newData) resetVersion.value += 1
+})
+
+async function updateMovie() {
+  const formData = new FormData()
+  formData.append('title', title.value)
+  formData.append('director', director.value)
+  formData.append('types', types.value)
+  formData.append('actor', actor.value)
+  formData.append('duration', duration.value)
+  formData.append('rating', rating.value)
+  formData.append('possession_state', possessionState.value)
+  formData.append('seen', seen.value)
+  if (file_remove.value) formData.append('file_remove', file_remove.value)
+  if (poster_link.value) formData.append('poster_link', poster_link.value)
+  if (file.value) formData.append('file', file.value)
+  formData.append('_method', 'patch')
+
+  await $axios
+    .$post('/api/movies/' + route.params.id, formData)
+    .then(() => {
+      $store.dispatch('movies/resetMoviesList')
+      navigateTo({
+        path: `/movies/${route.params.id}`,
+      })
+    })
+    .catch(() => (loading.value = false))
+}
+
+function newFile(newFileValue) {
+  if (!newFileValue) {
+    file_remove.value = true
+  }
+
+  file.value = newFileValue
+}
+
+function possessionSelect(value) {
+  possessionState.value = possessionState.value === value ? 'empty' : value
+}
 </script>
 
 <style lang="scss">

@@ -32,31 +32,28 @@
   </nuxt-link>
 </template>
 
-<script>
+<script setup>
+import { computed } from 'vue'
 import Picto from '~/components/Movies/Picto'
 import Rewatch from '~/components/Movies/Pictos/Rewatch'
 
-export default {
-  name: 'MovieItem',
-  components: { Picto, Rewatch },
-  props: {
-    movie: {
-      type: Object,
-      required: true,
-    },
-    rewatch: {
-      type: Boolean,
-      default: false,
-    },
+const props = defineProps({
+  movie: {
+    type: Object,
+    required: true,
   },
-  computed: {
-    image() {
-      return this.movie.image
-        ? this.$config.public.posterStorageUrl + this.movie.image
-        : '/images/poster_default.png'
-    },
+  rewatch: {
+    type: Boolean,
+    default: false,
   },
-}
+})
+
+const config = useRuntimeConfig()
+const image = computed(() =>
+  props.movie.image
+    ? config.public.posterStorageUrl + props.movie.image
+    : '/images/poster_default.png'
+)
 </script>
 
 <style scoped lang="scss">

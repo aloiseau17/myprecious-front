@@ -132,9 +132,3 @@
     </g>
   </svg>
 </template>
-
-<script>
-export default {
-  name: 'PictoFantastic',
-}
-</script>

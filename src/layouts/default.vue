@@ -7,40 +7,25 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { computed } from 'vue'
 import MainMenu from '~/components/Navigation/MainMenu'
 
-export default {
-  components: { MainMenu },
-  data() {
-    return {
-      currentRoute: '',
-    }
-  },
-  watch: {
-    $route: {
-      handler: function () {
-        switch (this.$route.name) {
-          case 'movies':
-            this.currentRoute = 'seen'
-            break
-          case 'movies-to-see':
-            this.currentRoute = 'see'
-            break
-          case 'movies-to-buy':
-            this.currentRoute = 'buy'
-            break
-          case 'movies-own':
-            this.currentRoute = 'own'
-            break
-          default:
-            this.currentRoute = null
-        }
-      },
-      immediate: true,
-    },
-  },
-}
+const route = useRoute()
+const currentRoute = computed(() => {
+  switch (route.name) {
+    case 'movies':
+      return 'seen'
+    case 'movies-to-see':
+      return 'see'
+    case 'movies-to-buy':
+      return 'buy'
+    case 'movies-own':
+      return 'own'
+    default:
+      return null
+  }
+})
 </script>
 
 <style lang="scss">

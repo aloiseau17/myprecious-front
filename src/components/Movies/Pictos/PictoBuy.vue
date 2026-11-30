@@ -27,12 +27,6 @@
   </svg>
 </template>
 
-<script>
-export default {
-  name: 'PictoBuy',
-}
-</script>
-
 <style scoped lang="scss">
 .picto {
   &.active.buy &__background {

@@ -21,12 +21,6 @@
   </svg>
 </template>
 
-<script>
-export default {
-  name: 'PictoOwn',
-}
-</script>
-
 <style scoped lang="scss">
 .picto {
   &.active.own &__background {

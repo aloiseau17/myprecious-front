@@ -25,36 +25,35 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'NuxtError',
-  props: {
-    error: {
-      type: Object,
-      default: null,
-    },
+<script setup>
+import { computed } from 'vue'
+
+defineOptions({ name: 'NuxtError' })
+
+const props = defineProps({
+  error: {
+    type: Object,
+    default: null,
   },
-  setup(props) {
-    useHead(() => ({
-      title: props.error?.message || 'An unexpected error occurred',
-      meta: [
-        {
-          name: 'viewport',
-          content:
-            'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no',
-        },
-      ],
-    }))
-  },
-  computed: {
-    statusCode() {
-      return (this.error && this.error.statusCode) || 500
+})
+
+const statusCode = computed(
+  () => (props.error && props.error.statusCode) || 500
+)
+const message = computed(
+  () => props.error?.message || 'An unexpected error occurred'
+)
+
+useHead(() => ({
+  title: props.error?.message || 'An unexpected error occurred',
+  meta: [
+    {
+      name: 'viewport',
+      content:
+        'width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no',
     },
-    message() {
-      return this.error?.message || 'An unexpected error occurred'
-    },
-  },
-}
+  ],
+}))
 </script>
 
 <style scoped lang="scss">

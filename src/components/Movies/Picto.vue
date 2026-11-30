@@ -1,8 +1,8 @@
 <template>
-  <component :is="'picto-' + type" :class="{ active: active }" />
+  <component :is="pictos[props.type]" :class="{ active: props.active }" />
 </template>
 
-<script>
+<script setup>
 import PictoOwn from '~/components/Movies/Pictos/PictoOwn'
 import PictoBuy from '~/components/Movies/Pictos/PictoBuy'
 import PictoToSee from '~/components/Movies/Pictos/PictoToSee'
@@ -10,26 +10,24 @@ import PictoSeen from '~/components/Movies/Pictos/PictoSeen'
 import PictoFantastic from '~/components/Movies/Pictos/PictoFantastic'
 import PictoBad from '~/components/Movies/Pictos/PictoBad'
 
-export default {
-  name: 'Picto',
-  components: {
-    PictoOwn,
-    'picto-to_own': PictoBuy,
-    PictoToSee,
-    PictoSeen,
-    PictoFantastic,
-    PictoBad,
+const props = defineProps({
+  type: {
+    type: String,
+    required: true,
   },
-  props: {
-    type: {
-      type: String,
-      required: true,
-    },
-    active: {
-      type: Boolean,
-      default: true,
-    },
+  active: {
+    type: Boolean,
+    default: true,
   },
+})
+
+const pictos = {
+  own: PictoOwn,
+  to_own: PictoBuy,
+  'to-see': PictoToSee,
+  seen: PictoSeen,
+  fantastic: PictoFantastic,
+  bad: PictoBad,
 }
 </script>
 

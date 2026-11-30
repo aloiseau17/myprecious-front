@@ -20,57 +20,41 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { computed } from 'vue'
 import MovieItem from '~/components/Movies/MovieItem'
 import NoMovie from '~/components/Movies/NoMovie'
 import Filters from '~/components/Movies/Filters'
-import { mapState } from 'vuex'
-import ManageMovieList from '~/mixins/manageMovieList'
+import { useManageMovieList } from '~/composables/useManageMovieList'
 
-export default {
-  components: { MovieItem, Filters, NoMovie },
-  mixins: [ManageMovieList],
-  async setup() {
-    const { $store: store } = useNuxtApp()
-    const listPath = '/movies'
+const { $store } = useNuxtApp()
+const listPath = '/movies'
+const defaultParams = {
+  number: 10,
+  seen: 1,
+}
+const { filterMovies } = useManageMovieList(defaultParams)
+const movies = computed(() => $store.getters['movies/getMovies'](true))
 
-    // Define parameters use for first movie catch
-    // and then pagination and filter
-    const defaultParams = {
-      number: 10,
-      seen: 1,
-    }
+await callOnce(
+  'movies-seen-list',
+  async () => {
+    const hasMovies =
+      $store.getters['movies/getListPath'] === listPath &&
+      $store.getters['movies/hasMovies']
 
-    await callOnce(
-      'movies-seen-list',
-      async () => {
-        const hasMovies =
-          store.getters['movies/getListPath'] === listPath &&
-          store.getters['movies/hasMovies']
-
-        if (!hasMovies)
-          await store.dispatch('movies/fetchMovies', {
-            params: defaultParams,
-            newFirstRandom: true,
-            listPath,
-          })
-      },
-      { mode: 'navigation' }
-    )
-
-    return { defaultParams }
+    if (!hasMovies)
+      await $store.dispatch('movies/fetchMovies', {
+        params: defaultParams,
+        newFirstRandom: true,
+        listPath,
+      })
   },
-  computed: {
-    ...mapState('movies', ['currentPage', 'lastPage']),
-    movies() {
-      return this.$store.getters['movies/getMovies'](true)
-    },
-  },
-  methods: {
-    async beforeFilterMovies(data) {
-      const resetFirstRewatch = Object.keys(data).length === 0
-      await this.filterMovies(data, resetFirstRewatch)
-    },
-  },
+  { mode: 'navigation' }
+)
+
+async function beforeFilterMovies(data) {
+  const resetFirstRewatch = Object.keys(data).length === 0
+  await filterMovies(data, resetFirstRewatch)
 }
 </script>

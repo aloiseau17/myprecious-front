@@ -108,61 +108,43 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'Filters',
-  emits: ['filter-movies'],
-  data() {
-    return {
-      filters: {
-        rating: null,
-        types: null,
-        director: null,
-        first_letter: null,
-      },
-      open: false,
-      errors: null,
-    }
-  },
-  computed: {
-    noRating() {
-      return !this.filters.rating ? 'empty' : null
-    },
-  },
-  watch: {
-    open(newVal) {
-      if (newVal) document.documentElement.style.overflowY = 'hidden'
-      else document.documentElement.style.overflowY = 'auto'
-    },
-  },
-  created() {
-    // get previous page data
-    let savedPage = this.$store.getters['navigation/getSavedPage']
+<script setup>
+import { reactive, ref, watch } from 'vue'
 
-    // Assign store value
-    if (this.$route.path === savedPage.path) {
-      let filterValues = this.$store.getters['filters/getValues']
-      for (let value in filterValues) this.filters[value] = filterValues[value]
-    }
-  },
-  methods: {
-    filter() {
-      let dataSent = Object.keys(this.filters)
-        .filter((key) => {
-          // remove null
-          return this.filters[key]
-        })
-        .reduce((obj, key) => {
-          // assign this.filter values to dataSent object
-          obj[key] = this.filters[key]
-          return obj
-        }, {})
+const emit = defineEmits(['filter-movies'])
+const { $store } = useNuxtApp()
+const route = useRoute()
 
-      this.$store.dispatch('filters/saveValues', dataSent)
-      this.$emit('filter-movies', dataSent)
-      this.open = false
-    },
-  },
+const filters = reactive({
+  rating: null,
+  types: null,
+  director: null,
+  first_letter: null,
+})
+const open = ref(false)
+
+watch(open, (newValue) => {
+  if (newValue) document.documentElement.style.overflowY = 'hidden'
+  else document.documentElement.style.overflowY = 'auto'
+})
+
+const savedPage = $store.getters['navigation/getSavedPage']
+if (route.path === savedPage.path) {
+  const filterValues = $store.getters['filters/getValues']
+  for (const value in filterValues) filters[value] = filterValues[value]
+}
+
+function filter() {
+  const dataSent = Object.keys(filters)
+    .filter((key) => filters[key])
+    .reduce((obj, key) => {
+      obj[key] = filters[key]
+      return obj
+    }, {})
+
+  $store.dispatch('filters/saveValues', dataSent)
+  emit('filter-movies', dataSent)
+  open.value = false
 }
 </script>
 

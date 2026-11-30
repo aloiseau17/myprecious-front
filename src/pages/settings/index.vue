@@ -31,55 +31,41 @@
   </div>
 </template>
 
-<script>
-export default {
-  data() {
-    return {
-      orderSelected: null,
-    }
-  },
-  computed: {
-    lastPage() {
-      return this.$store.getters['navigation/getSavedPage']
-    },
-    user() {
-      return this.$auth.$state.user
-    },
-    order() {
-      // default
-      if (!this.user.user_options) return 'created_at__desc'
-
-      return (
-        this.user.user_options.list_order_by +
-        '__' +
-        this.user.user_options.list_order
-      ).toLowerCase()
-    },
-  },
-  mounted() {
-    this.orderSelected = this.order
-  },
-  methods: {
-    async updateUserSettings() {
-      let newData = this.orderSelected.split('__')
-      let data = {
-        list_order_by: newData[0],
-        list_order: newData[1],
-      }
-      await this.$store.dispatch('user/updateSettings', data)
-      await this.$auth.fetchUser() // update auth store
-
-      // reset movies list saved
-      this.$store.dispatch('movies/resetMoviesList')
-      // redirect to last page
-      this.$router.push({
-        path: this.$store.getters['navigation/getSavedPage']['path'],
-      })
-    },
-  },
-}
-</script>
-
 <script setup>
+import { computed, onMounted, ref } from 'vue'
+
 definePageMeta({ layout: 'form' })
+
+const { $auth, $store } = useNuxtApp()
+const orderSelected = ref(null)
+const lastPage = computed(() => $store.getters['navigation/getSavedPage'])
+const user = computed(() => $auth.$state.user)
+const order = computed(() => {
+  if (!user.value.user_options) return 'created_at__desc'
+
+  return (
+    user.value.user_options.list_order_by +
+    '__' +
+    user.value.user_options.list_order
+  ).toLowerCase()
+})
+
+onMounted(() => {
+  orderSelected.value = order.value
+})
+
+async function updateUserSettings() {
+  const newData = orderSelected.value.split('__')
+  const data = {
+    list_order_by: newData[0],
+    list_order: newData[1],
+  }
+  await $store.dispatch('user/updateSettings', data)
+  await $auth.fetchUser() // update auth store
+
+  $store.dispatch('movies/resetMoviesList')
+  await navigateTo({
+    path: $store.getters['navigation/getSavedPage']['path'],
+  })
+}
 </script>

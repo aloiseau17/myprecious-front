@@ -1,5 +1,5 @@
 <template>
-  <div class="content__inner">
+  <div class="content">
     <div class="content__title">
       <h1>Lost password</h1>
     </div>
@@ -51,7 +51,7 @@ import { reactive, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 
-definePageMeta({ layout: 'form', auth: false })
+definePageMeta({ layout: 'login', auth: false })
 
 const form = reactive({ email: null })
 const sent = ref(false)
@@ -86,3 +86,16 @@ async function reset() {
   }
 }
 </script>
+
+<style scoped lang="scss">
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  @include mq('tablet') {
+    width: 300px;
+    margin: 0 auto;
+  }
+}
+</style>

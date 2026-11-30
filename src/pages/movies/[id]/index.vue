@@ -79,38 +79,28 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { computed } from 'vue'
 import Picto from '~/components/Movies/Picto'
 
-export default {
-  components: { Picto },
-  async setup() {
-    const route = useRoute()
-    const { $axios } = useNuxtApp()
-    const { data: movie, error } = await useAsyncData(
-      () => `movie-detail-${route.params.id}`,
-      () => $axios.$get('/api/movies/' + route.params.id)
-    )
-
-    if (error.value) throw error.value
-
-    return { movie }
-  },
-  computed: {
-    image() {
-      return this.movie.image
-        ? this.$config.public.posterStorageUrl + this.movie.image
-        : '/images/poster_default.png'
-    },
-    lastPage() {
-      return this.$store.getters['navigation/getSavedPage']
-    },
-  },
-}
-</script>
-
-<script setup>
 definePageMeta({ layout: 'form' })
+
+const route = useRoute()
+const { $axios, $store } = useNuxtApp()
+const config = useRuntimeConfig()
+const { data: movie, error } = await useAsyncData(
+  () => `movie-detail-${route.params.id}`,
+  () => $axios.$get('/api/movies/' + route.params.id)
+)
+
+if (error.value) throw error.value
+
+const image = computed(() =>
+  movie.value.image
+    ? config.public.posterStorageUrl + movie.value.image
+    : '/images/poster_default.png'
+)
+const lastPage = computed(() => $store.getters['navigation/getSavedPage'])
 </script>
 
 <style scoped lang="scss">

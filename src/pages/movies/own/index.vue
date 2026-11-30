@@ -18,10 +18,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import MovieItem from '~/components/Movies/MovieItem'
-import Filters from '~/components/Movies/Filters'
+import MovieItem from '~/components/Movies/MovieItem.vue'
+import Filters from '~/components/Movies/Filters.vue'
 import { useManageMovieList } from '~/composables/useManageMovieList'
 import { useMoviesStore } from '~/stores/movies'
 
@@ -30,7 +30,7 @@ const listPath = '/movies/own'
 const defaultParams = {
   number: 10,
   possession_state: 'own',
-}
+} as const
 const { filterMovies } = useManageMovieList(defaultParams)
 const movies = computed(() => moviesStore.movies)
 

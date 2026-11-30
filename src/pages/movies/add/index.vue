@@ -76,6 +76,7 @@
 
           <EditPoster
             :movie-poster="poster_link"
+            :movie-image="null"
             :reset-version="resetVersion"
             @update-file="newFile"
           />
@@ -196,9 +197,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue'
-import EditPoster from '~/components/Movies/EditPoster'
+import { isAxiosError } from 'axios'
+import EditPoster from '~/components/Movies/EditPoster.vue'
 import { ElAutocomplete } from 'element-plus'
 import { useGetMoviesData } from '~/composables/useGetMoviesData'
 import { useMoviesStore } from '~/stores/movies'
@@ -212,13 +214,13 @@ const director = ref('')
 const types = ref('')
 const actor = ref('')
 const duration = ref('')
-const file = ref(null)
-const poster_link = ref(null)
+const file = ref<File | null>(null)
+const poster_link = ref<string | null>(null)
 const resetVersion = ref(0)
 const rating = ref('empty')
 const seen = ref(false)
 const possessionState = ref('empty')
-const errors = ref(null)
+const errors = ref<Record<string, string[]> | null>(null)
 const loading = ref(false)
 const { $axios } = useNuxtApp()
 const moviesStore = useMoviesStore()
@@ -249,7 +251,7 @@ async function addMovie() {
   formData.append('duration', duration.value)
   formData.append('rating', rating.value)
   formData.append('possession_state', possessionState.value)
-  formData.append('seen', seen.value)
+  formData.append('seen', String(seen.value))
   if (poster_link.value) formData.append('poster_link', poster_link.value)
   if (file.value) formData.append('file', file.value)
 
@@ -261,17 +263,25 @@ async function addMovie() {
       const destination = savedPage ? savedPage.path : '/movies'
       navigateTo({ path: destination })
     })
-    .catch((error) => {
+    .catch((error: unknown) => {
       loading.value = false
-      errors.value = error.response.data.errors
+      if (
+        isAxiosError<{ errors?: Record<string, string[]> }>(error) &&
+        error.response?.data.errors
+      ) {
+        errors.value = error.response.data.errors
+        return
+      }
+
+      throw error
     })
 }
 
-function newFile(newFileValue) {
+function newFile(newFileValue: File | null) {
   file.value = newFileValue
 }
 
-function possessionSelect(value) {
+function possessionSelect(value: 'own' | 'to_own') {
   possessionState.value = possessionState.value === value ? 'empty' : value
 }
 </script>

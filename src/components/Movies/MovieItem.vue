@@ -32,21 +32,19 @@
   </nuxt-link>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import Picto from '~/components/Movies/Picto'
-import Rewatch from '~/components/Movies/Pictos/Rewatch'
+import Picto from '~/components/Movies/Picto.vue'
+import Rewatch from '~/components/Movies/Pictos/Rewatch.vue'
+import type { Movie } from '~/types/movie'
 
-const props = defineProps({
-  movie: {
-    type: Object,
-    required: true,
-  },
-  rewatch: {
-    type: Boolean,
-    default: false,
-  },
-})
+const props = withDefaults(
+  defineProps<{
+    movie: Movie
+    rewatch?: boolean
+  }>(),
+  { rewatch: false }
+)
 
 const config = useRuntimeConfig()
 const image = computed(() =>

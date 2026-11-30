@@ -34,16 +34,16 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useUserStore } from '~/stores/user'
 
 const { $auth } = useNuxtApp()
 const userStore = useUserStore()
-const email = ref($auth.$state.user.email)
+const email = ref<string>($auth.$state.user?.email ?? '')
 const loading = ref(false)
-const errors = ref(null)
-const message = ref(null)
+const errors = ref<Record<string, string[]> | null>(null)
+const message = ref<string | null>(null)
 
 async function updateUserSettings() {
   loading.value = true

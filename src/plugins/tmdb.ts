@@ -4,19 +4,20 @@
 // ================================
 
 import axios from 'axios'
-import createRepository from './theMovieDatabase/api/Repository.js'
+import createRepository from './theMovieDatabase/api/Repository'
 
-export default defineNuxtPlugin((nuxtApp) => {
+export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
   const instance = axios.create({
     baseURL: config.public.tmdbUrl,
   })
 
-  nuxtApp.provide(
-    'tmdb',
-    createRepository(instance, {
-      apiKey: config.public.tmdbKey,
-      language: config.public.appLang,
-    })
-  )
+  return {
+    provide: {
+      tmdb: createRepository(instance, {
+        apiKey: config.public.tmdbKey,
+        language: config.public.appLang,
+      }),
+    },
+  }
 })

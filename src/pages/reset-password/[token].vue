@@ -63,10 +63,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
+import { getErrorMessage } from '~/utils/errorMessage'
 
 definePageMeta({ layout: 'login', auth: false })
 
@@ -75,9 +76,9 @@ const { $axios } = useNuxtApp()
 const form = reactive({
   email: null,
   password: null,
-  token: route.params.token,
+  token: String(route.params.token),
 })
-const error = ref(null)
+const error = ref<string | null>(null)
 const isloading = ref(false)
 const v$ = useVuelidate(
   {
@@ -102,12 +103,8 @@ async function reset() {
       token: form.token,
     })
     await navigateTo('/login')
-  } catch (requestError) {
-    const responseData = requestError.response?.data
-    error.value =
-      typeof responseData === 'string'
-        ? responseData
-        : responseData?.message || requestError.message
+  } catch (requestError: unknown) {
+    error.value = getErrorMessage(requestError)
   } finally {
     isloading.value = false
   }

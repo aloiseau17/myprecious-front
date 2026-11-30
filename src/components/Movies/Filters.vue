@@ -108,17 +108,19 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { useFiltersStore } from '~/stores/filters'
 import { useNavigationStore } from '~/stores/navigation'
 
-const emit = defineEmits(['filter-movies'])
+const emit = defineEmits<{
+  'filter-movies': [filters: Record<string, string>]
+}>()
 const filtersStore = useFiltersStore()
 const navigationStore = useNavigationStore()
 const route = useRoute()
 
-const filters = reactive({
+const filters = reactive<Record<string, string | null>>({
   rating: null,
   types: null,
   director: null,
@@ -134,16 +136,18 @@ watch(open, (newValue) => {
 const savedPage = navigationStore.savedPage
 if (route.path === savedPage.path) {
   const filterValues = filtersStore.values
-  for (const value in filterValues) filters[value] = filterValues[value]
+  filters.rating = filterValues.rating
+  filters.types = filterValues.types
+  filters.director = filterValues.director
+  filters.first_letter = filterValues.first_letter
 }
 
 function filter() {
-  const dataSent = Object.keys(filters)
-    .filter((key) => filters[key])
-    .reduce((obj, key) => {
-      obj[key] = filters[key]
-      return obj
-    }, {})
+  const dataSent = Object.fromEntries(
+    Object.entries(filters).filter(
+      (entry): entry is [string, string] => entry[1] !== null && entry[1] !== ''
+    )
+  )
 
   filtersStore.saveValues(dataSent)
   emit('filter-movies', dataSent)

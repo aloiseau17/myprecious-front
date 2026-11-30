@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import type { MovieRating } from '~/types/movie'
 
 export const useFiltersStore = defineStore('filters', () => {
-  const rating = ref(null)
-  const types = ref(null)
-  const director = ref(null)
-  const first_letter = ref(null)
+  const rating = ref<MovieRating | null>(null)
+  const types = ref<string | null>(null)
+  const director = ref<string | null>(null)
+  const first_letter = ref<string | null>(null)
 
   const values = computed(() => ({
     rating: rating.value,
@@ -14,8 +15,9 @@ export const useFiltersStore = defineStore('filters', () => {
     first_letter: first_letter.value,
   }))
 
-  function saveValues(data) {
-    rating.value = data.rating || null
+  function saveValues(data: Record<string, string>) {
+    rating.value =
+      data.rating === 'fantastic' || data.rating === 'bad' ? data.rating : null
     types.value = data.types || null
     director.value = data.director || null
   }

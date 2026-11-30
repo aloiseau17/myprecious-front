@@ -20,11 +20,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import MovieItem from '~/components/Movies/MovieItem'
-import NoMovie from '~/components/Movies/NoMovie'
-import Filters from '~/components/Movies/Filters'
+import MovieItem from '~/components/Movies/MovieItem.vue'
+import NoMovie from '~/components/Movies/NoMovie.vue'
+import Filters from '~/components/Movies/Filters.vue'
 import { useManageMovieList } from '~/composables/useManageMovieList'
 import { useMoviesStore } from '~/stores/movies'
 
@@ -33,7 +33,7 @@ const listPath = '/movies/to-see'
 const defaultParams = {
   number: 10,
   seen: 0,
-}
+} as const
 const { filterMovies } = useManageMovieList(defaultParams)
 const movies = computed(() => moviesStore.movies)
 

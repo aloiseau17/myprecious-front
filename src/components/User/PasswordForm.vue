@@ -48,17 +48,17 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useUserStore } from '~/stores/user'
 
 const userStore = useUserStore()
-const old_password = ref(null)
-const password = ref(null)
-const password_confirmation = ref(null)
+const old_password = ref<string | null>(null)
+const password = ref<string | null>(null)
+const password_confirmation = ref<string | null>(null)
 const loading = ref(false)
-const errors = ref(null)
-const message = ref(null)
+const errors = ref<Record<string, string[]> | null>(null)
+const message = ref<string | null>(null)
 
 async function updateUserSettings() {
   loading.value = true

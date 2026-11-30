@@ -21,29 +21,22 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-const props = defineProps({
-  moviePoster: {
-    type: String,
-    default: null,
-  },
-  movieImage: {
-    type: String,
-    default: null,
-  },
-  resetVersion: {
-    type: Number,
-    default: 0,
-  },
-})
-const emit = defineEmits(['update-file'])
+const props = defineProps<{
+  moviePoster: string | null
+  movieImage: string | null
+  resetVersion: number
+}>()
+const emit = defineEmits<{
+  'update-file': [file: File | null]
+}>()
 
 const config = useRuntimeConfig()
-const posterFile = ref(null)
-const file = ref(null)
-const filePreview = ref(null)
+const posterFile = ref<HTMLInputElement | null>(null)
+const file = ref<File | null>(null)
+const filePreview = ref<string | null>(null)
 const hasImage = ref(Boolean(props.movieImage))
 
 const image = computed(() =>
@@ -56,7 +49,7 @@ const previewSrc = computed(() => {
 
   if (file.value && filePreview.value) return filePreview.value
   else if (props.moviePoster || (file.value && !filePreview.value))
-    return props.moviePoster
+    return props.moviePoster ?? '/images/poster_default.png'
   else if (props.movieImage) return image.value
   else return '/images/poster_default.png'
 })
@@ -67,21 +60,23 @@ watch(
 )
 
 function addFile() {
-  posterFile.value.click()
+  posterFile.value?.click()
 }
 
-function processFile(event) {
-  file.value = event.target.files[0]
+function processFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  file.value = input.files?.[0] ?? null
   emit('update-file', file.value)
-  loadFilePreview()
+  if (file.value) loadFilePreview()
 }
 
-async function loadFilePreview() {
-  if (!file.value) return null
+function loadFilePreview() {
+  if (!file.value) return
 
   const reader = new FileReader()
-  reader.onload = (event) => {
-    filePreview.value = event.target.result
+  reader.onload = () => {
+    if (typeof reader.result !== 'string') return
+    filePreview.value = reader.result
     hasImage.value = true
   }
 

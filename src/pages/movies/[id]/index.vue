@@ -39,7 +39,7 @@
           </li>
           <li v-if="movie.possession_state" class="movie__picto__item">
             <Picto :type="movie.possession_state" />
-            {{ movie.possessionState === 'own' ? 'Own' : 'To own' }}
+            {{ movie.possession_state === 'own' ? 'Own' : 'To own' }}
           </li>
         </ul>
 
@@ -79,10 +79,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import Picto from '~/components/Movies/Picto'
+import Picto from '~/components/Movies/Picto.vue'
 import { useNavigationStore } from '~/stores/navigation'
+import type { Movie } from '~/types/movie'
 
 definePageMeta({ layout: 'form' })
 
@@ -90,16 +91,19 @@ const route = useRoute()
 const { $axios } = useNuxtApp()
 const navigationStore = useNavigationStore()
 const config = useRuntimeConfig()
-const { data: movie, error } = await useAsyncData(
+const { data: movieResult, error } = await useAsyncData<Movie>(
   () => `movie-detail-${route.params.id}`,
-  () => $axios.$get('/api/movies/' + route.params.id)
+  () => $axios.$get<Movie>('/api/movies/' + route.params.id)
 )
 
 if (error.value) throw error.value
 
+if (!movieResult.value) throw new Error('Movie response was empty')
+const movie = movieResult.value
+
 const image = computed(() =>
-  movie.value.image
-    ? config.public.posterStorageUrl + movie.value.image
+  movie.image
+    ? config.public.posterStorageUrl + movie.image
     : '/images/poster_default.png'
 )
 const lastPage = computed(() => navigationStore.savedPage)

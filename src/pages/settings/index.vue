@@ -13,7 +13,7 @@
     <form class="form" @submit.prevent="updateUserSettings">
       <div class="form__group">
         <label for="order">List order</label>
-        <select v-model="orderSelected" :value="order" name="order">
+        <select v-model="orderSelected" name="order">
           <option value="created_at__desc">Most recent first</option>
           <option value="created_at__asc">Older first</option>
           <option value="title__asc">Alphabetical order</option>
@@ -31,7 +31,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useMoviesStore } from '~/stores/movies'
 import { useNavigationStore } from '~/stores/navigation'
@@ -43,11 +43,11 @@ const { $auth } = useNuxtApp()
 const moviesStore = useMoviesStore()
 const navigationStore = useNavigationStore()
 const userStore = useUserStore()
-const orderSelected = ref(null)
+const orderSelected = ref<string | null>(null)
 const lastPage = computed(() => navigationStore.savedPage)
 const user = computed(() => $auth.$state.user)
 const order = computed(() => {
-  if (!user.value.user_options) return 'created_at__desc'
+  if (!user.value?.user_options) return 'created_at__desc'
 
   return (
     user.value.user_options.list_order_by +
@@ -61,10 +61,15 @@ onMounted(() => {
 })
 
 async function updateUserSettings() {
-  const newData = orderSelected.value.split('__')
+  if (!orderSelected.value) return
+
+  const [list_order_by, list_order] = orderSelected.value.split('__')
+  if (!list_order_by || !list_order)
+    throw new Error('Invalid list order setting')
+
   const data = {
-    list_order_by: newData[0],
-    list_order: newData[1],
+    list_order_by,
+    list_order,
   }
   await userStore.updateSettings(data)
   await $auth.fetchUser() // update auth store

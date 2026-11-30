@@ -20,10 +20,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import EmailForm from '~/components/User/EmailForm'
-import PasswordForm from '~/components/User/PasswordForm'
+import EmailForm from '~/components/User/EmailForm.vue'
+import PasswordForm from '~/components/User/PasswordForm.vue'
 
 import { useNavigationStore } from '~/stores/navigation'
 

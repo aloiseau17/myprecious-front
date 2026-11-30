@@ -7,9 +7,9 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import MainMenu from '~/components/Navigation/MainMenu'
+import MainMenu from '~/components/Navigation/MainMenu.vue'
 
 const route = useRoute()
 const currentRoute = computed(() => {

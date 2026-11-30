@@ -2,16 +2,17 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { useFiltersStore } from '~/stores/filters'
 import { useMoviesStore } from '~/stores/movies'
+import type { MovieSearchParams } from '~/stores/movies'
 import { useNavigationStore } from '~/stores/navigation'
 
-export function useManageMovieList(defaultParams) {
+export function useManageMovieList(defaultParams: MovieSearchParams) {
   const filtersStore = useFiltersStore()
   const moviesStore = useMoviesStore()
   const navigationStore = useNavigationStore()
   const route = useRoute()
 
-  async function filterMovies(data, newFirstRandom = false) {
-    const params = Object.assign({}, defaultParams, data)
+  async function filterMovies(data: MovieSearchParams, newFirstRandom = false) {
+    const params = { ...defaultParams, ...data }
 
     return await moviesStore.fetchMovies({
       params,
@@ -28,7 +29,7 @@ export function useManageMovieList(defaultParams) {
     if (!bottomOfWindow) return
 
     const filterValues = filtersStore.values
-    const params = Object.assign({}, defaultParams, filterValues)
+    const params = { ...defaultParams, ...filterValues }
 
     moviesStore.fetchNextPage({ params })
   }

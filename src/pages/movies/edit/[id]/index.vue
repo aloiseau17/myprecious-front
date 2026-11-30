@@ -201,12 +201,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue'
-import EditPoster from '~/components/Movies/EditPoster'
+import EditPoster from '~/components/Movies/EditPoster.vue'
 import { ElAutocomplete } from 'element-plus'
 import { useGetMoviesData } from '~/composables/useGetMoviesData'
 import { useMoviesStore } from '~/stores/movies'
+import type { Movie } from '~/types/movie'
 import 'element-plus/dist/index.css'
 
 definePageMeta({ layout: 'form' })
@@ -214,17 +215,18 @@ definePageMeta({ layout: 'form' })
 const route = useRoute()
 const { $axios } = useNuxtApp()
 const moviesStore = useMoviesStore()
-const { data: movie, error: fetchError } = await useAsyncData(
+const { data: movie, error: fetchError } = await useAsyncData<Movie>(
   () => `movie-edit-${route.params.id}`,
-  () => $axios.$get('/api/movies/' + route.params.id)
+  () => $axios.$get<Movie>('/api/movies/' + route.params.id)
 )
 
 if (fetchError.value) throw fetchError.value
 
 const movieData = movie.value
+if (!movieData) throw new Error('Movie response was empty')
 const movieId = ref(movieData.id)
 const title = ref(movieData.title)
-const director = ref(movieData.director ? movieData.director.name : null)
+const director = ref<string | null>(movieData.director?.name ?? null)
 const types = ref(
   movieData.types.length > 0
     ? movieData.types.map((type) => type.name).join(';')
@@ -234,12 +236,12 @@ const image = ref(movieData.image)
 const seen = ref(movieData.seen ? true : false)
 const rating = ref(movieData.rating || 'empty')
 const possessionState = ref(movieData.possession_state || 'empty')
-const file = ref(null)
-const file_remove = ref(null)
-const poster_link = ref(null)
+const file = ref<File | null>(null)
+const file_remove = ref<boolean | null>(null)
+const poster_link = ref<string | null>(null)
 const duration = ref(movieData.duration)
 const actor = ref(movieData.actor)
-const errors = ref(null)
+const errors = ref<Record<string, string[]> | null>(null)
 const loading = ref(false)
 const resetVersion = ref(0)
 const { autocompleteTitle, getMovie } = useGetMoviesData({
@@ -257,15 +259,16 @@ watch(title, (newData) => {
 
 async function updateMovie() {
   const formData = new FormData()
-  formData.append('title', title.value)
-  formData.append('director', director.value)
-  formData.append('types', types.value)
-  formData.append('actor', actor.value)
-  formData.append('duration', duration.value)
-  formData.append('rating', rating.value)
-  formData.append('possession_state', possessionState.value)
-  formData.append('seen', seen.value)
-  if (file_remove.value) formData.append('file_remove', file_remove.value)
+  formData.append('title', String(title.value))
+  formData.append('director', String(director.value))
+  formData.append('types', String(types.value))
+  formData.append('actor', String(actor.value))
+  formData.append('duration', String(duration.value))
+  formData.append('rating', String(rating.value))
+  formData.append('possession_state', String(possessionState.value))
+  formData.append('seen', String(seen.value))
+  if (file_remove.value)
+    formData.append('file_remove', String(file_remove.value))
   if (poster_link.value) formData.append('poster_link', poster_link.value)
   if (file.value) formData.append('file', file.value)
   formData.append('_method', 'patch')
@@ -278,10 +281,13 @@ async function updateMovie() {
         path: `/movies/${route.params.id}`,
       })
     })
-    .catch(() => (loading.value = false))
+    .catch((error: unknown) => {
+      loading.value = false
+      throw error
+    })
 }
 
-function newFile(newFileValue) {
+function newFile(newFileValue: File | null) {
   if (!newFileValue) {
     file_remove.value = true
   }
@@ -289,7 +295,7 @@ function newFile(newFileValue) {
   file.value = newFileValue
 }
 
-function possessionSelect(value) {
+function possessionSelect(value: 'own' | 'to_own') {
   possessionState.value = possessionState.value === value ? 'empty' : value
 }
 </script>

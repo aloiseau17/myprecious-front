@@ -2,24 +2,21 @@
   <component :is="pictos[props.type]" :class="{ active: props.active }" />
 </template>
 
-<script setup>
-import PictoOwn from '~/components/Movies/Pictos/PictoOwn'
-import PictoBuy from '~/components/Movies/Pictos/PictoBuy'
-import PictoToSee from '~/components/Movies/Pictos/PictoToSee'
-import PictoSeen from '~/components/Movies/Pictos/PictoSeen'
-import PictoFantastic from '~/components/Movies/Pictos/PictoFantastic'
-import PictoBad from '~/components/Movies/Pictos/PictoBad'
+<script setup lang="ts">
+import PictoOwn from '~/components/Movies/Pictos/PictoOwn.vue'
+import PictoBuy from '~/components/Movies/Pictos/PictoBuy.vue'
+import PictoToSee from '~/components/Movies/Pictos/PictoToSee.vue'
+import PictoSeen from '~/components/Movies/Pictos/PictoSeen.vue'
+import PictoFantastic from '~/components/Movies/Pictos/PictoFantastic.vue'
+import PictoBad from '~/components/Movies/Pictos/PictoBad.vue'
 
-const props = defineProps({
-  type: {
-    type: String,
-    required: true,
-  },
-  active: {
-    type: Boolean,
-    default: true,
-  },
-})
+const props = withDefaults(
+  defineProps<{
+    type: 'own' | 'to_own' | 'to-see' | 'seen' | 'fantastic' | 'bad'
+    active?: boolean
+  }>(),
+  { active: true }
+)
 
 const pictos = {
   own: PictoOwn,

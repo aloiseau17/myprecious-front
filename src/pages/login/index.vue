@@ -66,10 +66,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
+import { getErrorMessage } from '~/utils/errorMessage'
 
 definePageMeta({ layout: 'login', auth: false })
 
@@ -77,7 +78,7 @@ const form = reactive({
   username: null,
   password: null,
 })
-const error = ref(null)
+const error = ref<string | null>(null)
 const isloading = ref(false)
 const v$ = useVuelidate(
   {
@@ -102,13 +103,9 @@ async function login() {
         password: form.password,
       },
     })
-  } catch (loginError) {
+  } catch (loginError: unknown) {
     isloading.value = false
-    const responseData = loginError.response?.data
-    error.value =
-      typeof responseData === 'string'
-        ? responseData
-        : responseData?.message || loginError.message
+    error.value = getErrorMessage(loginError)
   }
 }
 </script>

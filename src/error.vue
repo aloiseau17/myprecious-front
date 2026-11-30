@@ -25,17 +25,17 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 
 defineOptions({ name: 'NuxtError' })
 
-const props = defineProps({
-  error: {
-    type: Object,
-    default: null,
-  },
-})
+const props = defineProps<{
+  error?: {
+    statusCode?: number
+    message?: string
+  } | null
+}>()
 
 const statusCode = computed(
   () => (props.error && props.error.statusCode) || 500

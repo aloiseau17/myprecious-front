@@ -7,8 +7,8 @@
   </div>
 </template>
 
-<script setup>
-import MainMenu from '~/components/Navigation/MainMenu'
+<script setup lang="ts">
+import MainMenu from '~/components/Navigation/MainMenu.vue'
 </script>
 
 <style lang="scss">

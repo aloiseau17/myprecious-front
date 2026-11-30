@@ -46,16 +46,17 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
+import { getErrorMessage } from '~/utils/errorMessage'
 
 definePageMeta({ layout: 'login', auth: false })
 
 const form = reactive({ email: null })
 const sent = ref(false)
-const error = ref(null)
+const error = ref<string | null>(null)
 const isloading = ref(false)
 const v$ = useVuelidate({ email: { required } }, form)
 const { $axios } = useNuxtApp()
@@ -75,12 +76,8 @@ async function reset() {
       url: config.public.appUrl + '/reset-password',
     })
     sent.value = true
-  } catch (requestError) {
-    const responseData = requestError.response?.data
-    error.value =
-      typeof responseData === 'string'
-        ? responseData
-        : responseData?.message || requestError.message
+  } catch (requestError: unknown) {
+    error.value = getErrorMessage(requestError)
   } finally {
     isloading.value = false
   }

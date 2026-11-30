@@ -152,8 +152,8 @@
   </nav>
 </template>
 
-<script setup>
-import SettingsMenu from '~/components/Navigation/SettingsMenu'
+<script setup lang="ts">
+import SettingsMenu from '~/components/Navigation/SettingsMenu.vue'
 </script>
 
 <style scoped lang="scss">

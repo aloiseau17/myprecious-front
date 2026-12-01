@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { Movie, MoviePossessionState, MovieRating } from '~/types/movie'
-import type { User } from '~/types/user'
+import type { Auth } from '~/types/auth'
 
 export interface MovieSearchParams {
   [key: string]: unknown
@@ -28,7 +28,7 @@ interface MovieSearchResponse {
 function setDefaultParams(
   params: MovieSearchParams,
   defaultParams: MovieSearchParams,
-  auth: { $state: { user: User | null } }
+  auth: Auth
 ): MovieSearchParams {
   const mergedParams: MovieSearchParams = { ...defaultParams, ...params }
   const userOptions = auth.$state.user?.user_options

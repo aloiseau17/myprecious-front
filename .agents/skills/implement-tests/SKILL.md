@@ -9,7 +9,7 @@ Plan and implement focused tests for this Nuxt/Vue frontend.
 
 ## Workflow
 
-1. Read the relevant implementation, `AGENTS.md`, and nearby tests. Confirm the observable behavior to protect and inspect existing test helpers before adding new ones.
+1. Read the relevant implementation, `AGENTS.md`, and nearby tests. Confirm the observable behavior to protect and inspect existing test helpers before adding new ones. When the same domain fixture factory is needed across test files or is intended for broad reuse, ask the user whether to add or extract a shared helper under `src/test-utils/`; keep one-off factories local.
 2. Choose the test level:
    - Use a **unit test** when the behavior belongs to one component, composable, or function and can be verified without exercising collaboration between real frontend units. Isolate collaborators that are outside the behavior under test.
    - Use an **integration test** when confidence depends on multiple real frontend pieces working together, such as a component with its store or composable. Keep internal collaborators real; mock external boundaries such as API or network calls.

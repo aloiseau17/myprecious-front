@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import { isAxiosError } from 'axios'
-import type { User } from '~/types/user'
+import type { AuthState } from '~/types/auth'
 
 const storageKey = 'myprecious.auth'
 
@@ -18,7 +18,7 @@ export default defineNuxtPlugin({
   name: 'auth',
   dependsOn: ['axios'],
   async setup(nuxtApp) {
-    const state = reactive<{ user: User | null }>({ user: null })
+    const state = reactive<AuthState>({ user: null })
     const $axios = nuxtApp.$axios
     let token: string | null = null
     let refreshToken: string | null = null

@@ -51,6 +51,7 @@ import { reactive, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import { getErrorMessage } from '~/utils/errorMessage'
+import { sendPasswordResetLink } from '~/api/password'
 
 definePageMeta({ layout: 'login', auth: false })
 
@@ -59,7 +60,6 @@ const sent = ref(false)
 const error = ref<string | null>(null)
 const isloading = ref(false)
 const v$ = useVuelidate({ email: { required } }, form)
-const { $axios } = useNuxtApp()
 const config = useRuntimeConfig()
 
 async function reset() {
@@ -71,7 +71,7 @@ async function reset() {
 
   isloading.value = true
   try {
-    await $axios.$post('/api/password/email', {
+    await sendPasswordResetLink({
       email: form.email,
       url: config.public.appUrl + '/reset-password',
     })

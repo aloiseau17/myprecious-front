@@ -68,11 +68,11 @@ import { reactive, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import { getErrorMessage } from '~/utils/errorMessage'
+import { resetPassword } from '~/api/password'
 
 definePageMeta({ layout: 'login', auth: false })
 
 const route = useRoute()
-const { $axios } = useNuxtApp()
 const form = reactive({
   email: null,
   password: null,
@@ -96,7 +96,7 @@ async function reset() {
 
   isloading.value = true
   try {
-    await $axios.$post('/api/password/reset', {
+    await resetPassword({
       email: form.email,
       password: form.password,
       password_confirmation: form.password,

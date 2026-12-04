@@ -3,14 +3,14 @@ import type { Mock } from 'vitest'
 import type { Auth } from '~/types/auth'
 
 interface CreateNuxtAppStubOptions {
-  axios: { get: Mock }
+  axios?: { get: Mock }
   auth?: Auth
   runtimeConfig?: unknown
   route?: () => unknown
 }
 
 export function createNuxtAppStub({
-  axios,
+  axios = { get: vi.fn() },
   auth = { $state: { user: null } },
   runtimeConfig = { public: {} },
   route = () => ({ path: '/' }),

@@ -12,6 +12,7 @@
 - Keep templates declarative; move logic beyond simple property access into computed properties or functions.
 - Name composable options object types with the `Options` suffix (for example, `MovieFormFieldsOptions`).
 - Put reusable domain entity types in `src/types/`, organized by domain (for example `src/types/movie.ts` and `src/types/user.ts`). Import shared types explicitly rather than declaring them as ambient globals.
+- Put API calls in a dedicated file per domain under `src/api/` (for example `src/api/movies.ts`), exposing one function per endpoint that returns data. Stores, composables, and components call these functions instead of axios directly; the api files reuse the Axios plugin for transport.
 - Keep consumer-specific component props, form state, and API-specific shapes local until they are genuinely reused.
 - Keep frontend work in this repository; do not assume backend API behavior or make backend changes here.
 - Reuse the existing Axios and authentication plugins for API calls and token handling.

@@ -2,7 +2,7 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { useFiltersStore } from '~/stores/filters'
 import { useMoviesStore } from '~/stores/movies'
-import type { MovieSearchParams } from '~/stores/movies'
+import type { MovieSearchParams } from '~/types/movie'
 import { useNavigationStore } from '~/stores/navigation'
 
 export function useManageMovieList(defaultParams: MovieSearchParams) {

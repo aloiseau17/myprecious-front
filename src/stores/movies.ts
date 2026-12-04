@@ -1,29 +1,9 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { Movie, MoviePossessionState, MovieRating } from '~/types/movie'
+import { searchMovies } from '~/api/movies'
+import type { Movie } from '~/types/movie'
+import type { MovieSearchParams } from '~/types/movie'
 import type { Auth } from '~/types/auth'
-
-export interface MovieSearchParams {
-  [key: string]: unknown
-  number?: number
-  page?: number
-  seen?: number
-  rating?: MovieRating | null
-  possession_state?: MoviePossessionState | null
-  order?: string
-  order_by?: string
-  types?: string | null
-  director?: string | null
-  first_letter?: string | null
-  random?: string
-  not_in?: number[]
-}
-
-interface MovieSearchResponse {
-  data?: Movie[]
-  current_page: number
-  last_page: number
-}
 
 function setDefaultParams(
   params: MovieSearchParams,
@@ -40,7 +20,7 @@ function setDefaultParams(
 }
 
 export const useMoviesStore = defineStore('movies', () => {
-  const { $axios, $auth } = useNuxtApp()
+  const { $auth } = useNuxtApp()
   const currentPage = ref(0)
   const defaultParams = ref<MovieSearchParams>({})
   const firstRewatch = ref<Movie | null>(null)
@@ -60,17 +40,12 @@ export const useMoviesStore = defineStore('movies', () => {
   async function fetchFirstRandomFantasticMovies() {
     movies.value = []
 
-    const { data: res } = await $axios.get<{ data?: Movie[] }>(
-      '/api/movies/search',
-      {
-        params: {
-          number: 1,
-          seen: 1,
-          rating: 'fantastic',
-          random: '1',
-        },
-      }
-    )
+    const res = await searchMovies({
+      number: 1,
+      seen: 1,
+      rating: 'fantastic',
+      random: '1',
+    })
 
     const firstRandomMovie = res.data?.[0]
     if (!firstRandomMovie) return
@@ -95,10 +70,7 @@ export const useMoviesStore = defineStore('movies', () => {
 
     params = setDefaultParams(params, defaultParams.value, $auth)
 
-    const { data: res } = await $axios.get<MovieSearchResponse>(
-      '/api/movies/search',
-      { params }
-    )
+    const res = await searchMovies(params)
     currentPage.value = 1
 
     if (!res.data) {
@@ -122,10 +94,7 @@ export const useMoviesStore = defineStore('movies', () => {
 
     params.page = currentPage.value + 1
 
-    const { data: res } = await $axios.get<MovieSearchResponse>(
-      '/api/movies/search',
-      { params }
-    )
+    const res = await searchMovies(params)
     if (!res.data) return
 
     currentPage.value = res.current_page
@@ -134,10 +103,7 @@ export const useMoviesStore = defineStore('movies', () => {
   }
 
   async function filterMovies(params: MovieSearchParams) {
-    const { data: res } = await $axios.get<MovieSearchResponse>(
-      '/api/movies/search',
-      { params }
-    )
+    const res = await searchMovies(params)
     if (!res.data) throw new Error('Movie search response is missing data')
 
     defaultParams.value.not_in = []

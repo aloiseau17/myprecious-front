@@ -24,3 +24,19 @@ export interface Movie {
   actor: string | null
   duration: number | null
 }
+
+export interface MovieSearchParams {
+  [key: string]: unknown
+  number?: number
+  page?: number
+  seen?: number
+  rating?: MovieRating | null
+  possession_state?: MoviePossessionState | null
+  order?: string
+  order_by?: string
+  types?: string | null
+  director?: string | null
+  first_letter?: string | null
+  random?: string
+  not_in?: number[]
+}

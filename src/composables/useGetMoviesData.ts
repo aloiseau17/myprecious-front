@@ -1,3 +1,4 @@
+import { findTmdbMovies, getTmdbMovie } from '~/api/tmdb'
 import type { Ref } from 'vue'
 import type { AutocompleteFetchSuggestionsCallback } from 'element-plus'
 
@@ -18,7 +19,6 @@ export function useGetMoviesData({
   poster_link,
   types,
 }: MovieFormFieldsOptions) {
-  const { $tmdb } = useNuxtApp()
   const config = useRuntimeConfig()
 
   async function autocompleteTitle(
@@ -29,7 +29,7 @@ export function useGetMoviesData({
 
     if (!title.value) return
 
-    const data = await $tmdb.find(queryString)
+    const data = await findTmdbMovies(queryString)
     callback(data.results.splice(0, 5))
   }
 
@@ -37,7 +37,7 @@ export function useGetMoviesData({
     if (typeof item.id !== 'number')
       throw new Error('TMDB movie selection has no numeric identifier')
 
-    const data = await $tmdb.show(item.id, 'credits')
+    const data = await getTmdbMovie(item.id, 'credits')
     const movieDirector = data.credits.crew.find(
       (crewMember) => crewMember.job === 'Director'
     )

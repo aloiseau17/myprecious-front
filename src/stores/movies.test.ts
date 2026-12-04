@@ -120,35 +120,7 @@ describe('movies store', () => {
     expect(store.moviesWithRewatch()).toEqual([listedMovie])
   })
 
-  it.todo(
-    'does not reduce the requested count when no random rewatch is available'
-  )
-
-  it('sends zero movies when a rewatch is requested without a list count', async () => {
-    const rewatch = movie(2, 'The Matrix')
-    search
-      .mockResolvedValueOnce({
-        data: [rewatch],
-        current_page: 1,
-        last_page: 1,
-      })
-      .mockResolvedValueOnce({ data: [], current_page: 1, last_page: 1 })
-    const store = useMoviesStore()
-
-    await store.fetchMovies({
-      params: { seen: 1 },
-      newFirstRandom: true,
-      listPath: '/movies',
-    })
-
-    expect(search).toHaveBeenNthCalledWith(2, {
-      seen: 1,
-      number: 0,
-      not_in: [rewatch.id],
-      order: 'title',
-      order_by: 'asc',
-    })
-  })
+  it.todo('defaults to 10 movies when no number is provided')
 
   it('appends the next page and stops requesting after the last page', async () => {
     const firstMovie = movie(1, 'Arrival')

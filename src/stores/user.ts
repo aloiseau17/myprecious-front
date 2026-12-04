@@ -1,17 +1,19 @@
 import { defineStore } from 'pinia'
 import { isAxiosError } from 'axios'
+import {
+  updateUserEmail,
+  updateUserOptions,
+  updateUserPassword,
+} from '~/api/user'
 
 export const useUserStore = defineStore('user', () => {
-  const { $axios } = useNuxtApp()
-
   async function updateSettings(data: Record<string, string>) {
-    await $axios.patch('/api/user-options', data)
+    await updateUserOptions(data)
   }
 
   async function updateEmail(data: { email: string }) {
     try {
-      const { data: responseData } = await $axios.patch('/api/user-email', data)
-      return responseData
+      return await updateUserEmail(data)
     } catch (error: unknown) {
       if (isAxiosError(error) && error.response) return error.response
       throw error
@@ -24,11 +26,7 @@ export const useUserStore = defineStore('user', () => {
     password_confirmation: string | null
   }) {
     try {
-      const { data: responseData } = await $axios.patch(
-        '/api/user-password',
-        data
-      )
-      return responseData
+      return await updateUserPassword(data)
     } catch (error: unknown) {
       if (isAxiosError(error) && error.response) return error.response
       throw error

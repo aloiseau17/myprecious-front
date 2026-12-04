@@ -204,6 +204,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import EditPoster from '~/components/Movies/EditPoster.vue'
+import { getMovie as fetchMovie, updateMovie as saveMovie } from '~/api/movies'
 import { ElAutocomplete } from 'element-plus'
 import { useGetMoviesData } from '~/composables/useGetMoviesData'
 import { useMoviesStore } from '~/stores/movies'
@@ -213,11 +214,10 @@ import 'element-plus/dist/index.css'
 definePageMeta({ layout: 'form' })
 
 const route = useRoute()
-const { $axios } = useNuxtApp()
 const moviesStore = useMoviesStore()
 const { data: movie, error: fetchError } = await useAsyncData<Movie>(
   () => `movie-edit-${route.params.id}`,
-  () => $axios.$get<Movie>('/api/movies/' + route.params.id)
+  () => fetchMovie(String(route.params.id))
 )
 
 if (fetchError.value) throw fetchError.value
@@ -273,8 +273,7 @@ async function updateMovie() {
   if (file.value) formData.append('file', file.value)
   formData.append('_method', 'patch')
 
-  await $axios
-    .$post('/api/movies/' + route.params.id, formData)
+  await saveMovie(String(route.params.id), formData)
     .then(() => {
       moviesStore.resetMoviesList()
       navigateTo({

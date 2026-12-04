@@ -202,6 +202,7 @@ import { ref, watch } from 'vue'
 import { isAxiosError } from 'axios'
 import EditPoster from '~/components/Movies/EditPoster.vue'
 import { ElAutocomplete } from 'element-plus'
+import { createMovie } from '~/api/movies'
 import { useGetMoviesData } from '~/composables/useGetMoviesData'
 import { useMoviesStore } from '~/stores/movies'
 import { useNavigationStore } from '~/stores/navigation'
@@ -222,7 +223,6 @@ const seen = ref(false)
 const possessionState = ref('empty')
 const errors = ref<Record<string, string[]> | null>(null)
 const loading = ref(false)
-const { $axios } = useNuxtApp()
 const moviesStore = useMoviesStore()
 const navigationStore = useNavigationStore()
 const { autocompleteTitle, getMovie } = useGetMoviesData({
@@ -255,8 +255,7 @@ async function addMovie() {
   if (poster_link.value) formData.append('poster_link', poster_link.value)
   if (file.value) formData.append('file', file.value)
 
-  await $axios
-    .$post('/api/movies', formData)
+  await createMovie(formData)
     .then(() => {
       moviesStore.resetMoviesList()
       const savedPage = navigationStore.savedPage

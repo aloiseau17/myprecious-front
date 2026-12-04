@@ -15,3 +15,21 @@ export async function searchMovies(
   })
   return data
 }
+
+export async function getMovie(id: string | number): Promise<Movie> {
+  const { $axios } = useNuxtApp()
+  return $axios.$get<Movie>(`/api/movies/${id}`)
+}
+
+export async function createMovie(formData: FormData): Promise<void> {
+  const { $axios } = useNuxtApp()
+  await $axios.$post('/api/movies', formData)
+}
+
+export async function updateMovie(
+  id: string | number,
+  formData: FormData
+): Promise<void> {
+  const { $axios } = useNuxtApp()
+  await $axios.$post(`/api/movies/${id}`, formData)
+}

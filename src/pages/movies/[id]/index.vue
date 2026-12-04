@@ -82,18 +82,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import Picto from '~/components/Movies/Picto.vue'
+import { getMovie } from '~/api/movies'
 import { useNavigationStore } from '~/stores/navigation'
 import type { Movie } from '~/types/movie'
 
 definePageMeta({ layout: 'form' })
 
 const route = useRoute()
-const { $axios } = useNuxtApp()
 const navigationStore = useNavigationStore()
 const config = useRuntimeConfig()
 const { data: movieResult, error } = await useAsyncData<Movie>(
   () => `movie-detail-${route.params.id}`,
-  () => $axios.$get<Movie>('/api/movies/' + route.params.id)
+  () => getMovie(String(route.params.id))
 )
 
 if (error.value) throw error.value

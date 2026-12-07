@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import axiosClient from 'axios'
+import { ref } from 'vue'
+import { FetchError } from 'ofetch'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LoginPage from './index.vue'
 import { getAuthUser, login } from '~/api/auth'
@@ -8,17 +9,11 @@ vi.mock('~/api/auth')
 
 const getUser = vi.mocked(getAuthUser)
 const loginApi = vi.mocked(login)
-const axios = Object.assign(axiosClient.create(), {
-  $get: vi.fn(),
-  $post: vi.fn(),
-  $patch: vi.fn(),
-})
-
 describe('login page', () => {
   beforeEach(() => {
     localStorage.clear()
-    delete axios.defaults.headers.common.Authorization
     vi.clearAllMocks()
+    vi.stubGlobal('useState', () => ref<string | null>(null))
     vi.stubGlobal('defineNuxtPlugin', (plugin: unknown) => plugin)
   })
 
@@ -37,7 +32,7 @@ describe('login page', () => {
     }
 
     const result = await plugin.setup({
-      $axios: axios,
+      $api: vi.fn(),
     } as unknown as Parameters<typeof plugin.setup>[0])
     const auth =
       result && 'provide' in result ? result.provide?.auth : undefined
@@ -92,12 +87,12 @@ describe('login page', () => {
   })
 
   it('shows a visible API error message when login fails', async () => {
-    loginApi.mockRejectedValue(
-      Object.assign(new Error('Invalid credentials'), {
-        isAxiosError: true,
-        response: { data: { message: 'Invalid email or password' } },
-      })
-    )
+    const error = new FetchError('Invalid credentials')
+    Object.assign(error, {
+      status: 422,
+      data: { message: 'Invalid email or password' },
+    })
+    loginApi.mockRejectedValue(error)
     const { wrapper } = await setup()
     await wrapper.get('#email').setValue('user@example.com')
     await wrapper.get('#password').setValue('wrong-password')

@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { FetchError } from 'ofetch'
 import { updateUserEmail } from '~/api/user'
 import EmailForm from './EmailForm.vue'
 import { createNuxtAppStub } from '~/test-utils/nuxt'
@@ -44,17 +45,14 @@ describe('EmailForm', () => {
   })
 
   it('shows API validation feedback when the email update fails', async () => {
-    updateEmail.mockRejectedValueOnce(
-      Object.assign(new Error('Request failed'), {
-        isAxiosError: true,
-        response: {
-          data: {
-            message: 'Validation failed',
-            errors: { email: ['The email has already been taken'] },
-          },
-        },
-      })
-    )
+    const error = new FetchError('Request failed')
+    Object.assign(error, {
+      data: {
+        message: 'Validation failed',
+        errors: { email: ['The email has already been taken'] },
+      },
+    })
+    updateEmail.mockRejectedValueOnce(error)
     const { wrapper, auth } = mountForm()
 
     await wrapper.get('input[type="email"]').setValue('taken@example.com')

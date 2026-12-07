@@ -9,24 +9,24 @@ export interface MovieSearchResponse {
 export async function searchMovies(
   params: MovieSearchParams
 ): Promise<MovieSearchResponse> {
-  const { $axios } = useNuxtApp()
-  return $axios.$get<MovieSearchResponse>('/api/movies/search', { params })
+  const { $api } = useNuxtApp()
+  return $api<MovieSearchResponse>('/api/movies/search', { query: params })
 }
 
 export async function getMovie(id: string | number): Promise<Movie> {
-  const { $axios } = useNuxtApp()
-  return $axios.$get<Movie>(`/api/movies/${id}`)
+  const { $api } = useNuxtApp()
+  return $api<Movie>(`/api/movies/${id}`)
 }
 
 export async function createMovie(formData: FormData): Promise<void> {
-  const { $axios } = useNuxtApp()
-  await $axios.$post('/api/movies', formData)
+  const { $api } = useNuxtApp()
+  await $api('/api/movies', { method: 'POST', body: formData })
 }
 
 export async function updateMovie(
   id: string | number,
   formData: FormData
 ): Promise<void> {
-  const { $axios } = useNuxtApp()
-  await $axios.$post(`/api/movies/${id}`, formData)
+  const { $api } = useNuxtApp()
+  await $api(`/api/movies/${id}`, { method: 'POST', body: formData })
 }

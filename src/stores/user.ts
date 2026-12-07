@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { isAxiosError } from 'axios'
+import { FetchError } from 'ofetch'
 import {
   updateUserEmail,
   updateUserOptions,
@@ -15,7 +15,7 @@ export const useUserStore = defineStore('user', () => {
     try {
       return await updateUserEmail(data)
     } catch (error: unknown) {
-      if (isAxiosError(error) && error.response) return error.response
+      if (error instanceof FetchError) return error.data
       throw error
     }
   }
@@ -28,7 +28,7 @@ export const useUserStore = defineStore('user', () => {
     try {
       return await updateUserPassword(data)
     } catch (error: unknown) {
-      if (isAxiosError(error) && error.response) return error.response
+      if (error instanceof FetchError) return error.data
       throw error
     }
   }

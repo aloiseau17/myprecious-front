@@ -199,7 +199,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { isAxiosError } from 'axios'
+import { FetchError } from 'ofetch'
 import EditPoster from '~/components/Movies/EditPoster.vue'
 import { ElAutocomplete } from 'element-plus'
 import { createMovie } from '~/api/movies'
@@ -264,11 +264,12 @@ async function addMovie() {
     })
     .catch((error: unknown) => {
       loading.value = false
-      if (
-        isAxiosError<{ errors?: Record<string, string[]> }>(error) &&
-        error.response?.data.errors
-      ) {
-        errors.value = error.response.data.errors
+      if (error instanceof FetchError) {
+        const data = error.data as
+          { errors?: Record<string, string[]> } | undefined
+        if (data?.errors) {
+          errors.value = data.errors
+        }
         return
       }
 

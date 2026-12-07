@@ -13,9 +13,7 @@ vi.mock('~/api/movies')
 
 const search = vi.mocked(searchMovies)
 
-const axios = {
-  get: vi.fn(),
-}
+const api = vi.fn()
 
 const PageHost = defineComponent({
   template: '<Suspense><RouterView /></Suspense>',
@@ -31,7 +29,7 @@ describe('seen movies page', () => {
       routes: [{ path: '/movies', component: MoviesPage }],
     })
     createNuxtAppStub({
-      axios,
+      api,
       runtimeConfig: { public: { posterStorageUrl: '' } },
       route: () => router.currentRoute.value,
     })
@@ -91,6 +89,6 @@ describe('seen movies page', () => {
         .findAllComponents({ name: 'MovieItem' })
         .map((item) => item.props('movie').title)
     ).toEqual(['The Matrix', 'Arrival'])
-    expect(axios.get).not.toHaveBeenCalled()
+    expect(api).not.toHaveBeenCalled()
   })
 })

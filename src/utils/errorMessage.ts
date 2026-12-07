@@ -1,8 +1,8 @@
-import { isAxiosError } from 'axios'
+import { FetchError } from 'ofetch'
 
 export function getErrorMessage(error: unknown): string {
-  if (isAxiosError<unknown>(error)) {
-    const responseData = error.response?.data
+  if (error instanceof FetchError) {
+    const responseData = error.data
     if (typeof responseData === 'string') return responseData
 
     if (

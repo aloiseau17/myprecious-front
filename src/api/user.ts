@@ -7,13 +7,16 @@ interface UserPatchResponse {
 export async function updateUserOptions(
   data: Record<string, string>
 ): Promise<void> {
-  const { $axios } = useNuxtApp()
-  await $axios.$patch('/api/user-options', data)
+  const { $api } = useNuxtApp()
+  await $api('/api/user-options', { method: 'PATCH', body: data })
 }
 
 export async function updateUserEmail(data: { email: string }) {
-  const { $axios } = useNuxtApp()
-  return $axios.$patch<UserPatchResponse>('/api/user-email', data)
+  const { $api } = useNuxtApp()
+  return $api<UserPatchResponse>('/api/user-email', {
+    method: 'PATCH',
+    body: data,
+  })
 }
 
 export async function updateUserPassword(data: {
@@ -21,6 +24,9 @@ export async function updateUserPassword(data: {
   password: string | null
   password_confirmation: string | null
 }) {
-  const { $axios } = useNuxtApp()
-  return $axios.$patch<UserPatchResponse>('/api/user-password', data)
+  const { $api } = useNuxtApp()
+  return $api<UserPatchResponse>('/api/user-password', {
+    method: 'PATCH',
+    body: data,
+  })
 }

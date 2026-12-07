@@ -4,6 +4,7 @@ import dotenv from 'dotenv'
 dotenv.config({ path: resolve(process.cwd(), '.env.dev'), quiet: true })
 
 export default defineNuxtConfig({
+  compatibilityDate: '2026-12-07',
   ssr: false,
   srcDir: 'src/',
   dir: {

@@ -1,15 +1,17 @@
-import axios from 'axios'
-import type { AxiosInstance } from 'axios'
+import { $fetch } from 'ofetch'
 import type { TmdbMovieDetails, TmdbMovieSummary } from '~/types/tmdb'
 
 interface TmdbSearchResponse {
   results: TmdbMovieSummary[]
 }
 
-let instance: AxiosInstance | null = null
+let instance: ReturnType<typeof $fetch.create> | null = null
 
-function tmdbAxios(): AxiosInstance {
-  instance ??= axios.create({ baseURL: useRuntimeConfig().public.tmdbUrl })
+function tmdbFetch() {
+  instance ??= $fetch.create({
+    baseURL: useRuntimeConfig().public.tmdbUrl,
+    retry: 0,
+  })
   return instance
 }
 
@@ -17,14 +19,13 @@ export async function findTmdbMovies(
   queryString: string
 ): Promise<TmdbSearchResponse> {
   const config = useRuntimeConfig()
-  const { data } = await tmdbAxios().get<TmdbSearchResponse>('/search/movie', {
-    params: {
+  return tmdbFetch()<TmdbSearchResponse>('/search/movie', {
+    query: {
       api_key: config.public.tmdbKey,
       language: config.public.appLang,
       query: queryString,
     },
   })
-  return data
 }
 
 export async function getTmdbMovie(
@@ -32,12 +33,11 @@ export async function getTmdbMovie(
   extendResponse: string | null = null
 ): Promise<TmdbMovieDetails> {
   const config = useRuntimeConfig()
-  const { data } = await tmdbAxios().get<TmdbMovieDetails>(`/movie/${id}`, {
-    params: {
+  return tmdbFetch()<TmdbMovieDetails>(`/movie/${id}`, {
+    query: {
       api_key: config.public.tmdbKey,
       language: config.public.appLang,
       append_to_response: extendResponse,
     },
   })
-  return data
 }

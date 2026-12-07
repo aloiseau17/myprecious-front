@@ -74,9 +74,9 @@ async function updateUserSettings() {
 
   loading.value = false
 
-  if (responseError && responseError.data.errors) {
-    message.value = responseError.data.message
-    errors.value = responseError.data.errors
+  if (responseError?.errors) {
+    message.value = responseError.message ?? null
+    errors.value = responseError.errors
   }
 }
 </script>

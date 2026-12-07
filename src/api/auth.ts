@@ -9,23 +9,24 @@ export interface AuthTokens {
 export async function login(
   data: Record<string, unknown>
 ): Promise<AuthTokens> {
-  const { $axios } = useNuxtApp()
-  return $axios.$post<AuthTokens>('/api/login', data)
+  const { $api } = useNuxtApp()
+  return $api<AuthTokens>('/api/login', { method: 'POST', body: data })
 }
 
 export async function refreshLogin(refreshToken: string): Promise<AuthTokens> {
-  const { $axios } = useNuxtApp()
-  return $axios.$post<AuthTokens>('/api/refresh-login', {
-    refresh_token: refreshToken,
+  const { $api } = useNuxtApp()
+  return $api<AuthTokens>('/api/refresh-login', {
+    method: 'POST',
+    body: { refresh_token: refreshToken },
   })
 }
 
 export async function getAuthUser(): Promise<User> {
-  const { $axios } = useNuxtApp()
-  return $axios.$get<User>('/api/user')
+  const { $api } = useNuxtApp()
+  return $api<User>('/api/user')
 }
 
 export async function logout(): Promise<void> {
-  const { $axios } = useNuxtApp()
-  await $axios.post('/api/logout')
+  const { $api } = useNuxtApp()
+  await $api('/api/logout', { method: 'POST' })
 }

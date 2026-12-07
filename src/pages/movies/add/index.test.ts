@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { FetchError } from 'ofetch'
 import { createMovie } from '~/api/movies'
 import AddMoviePage from './index.vue'
 import { useMoviesStore } from '~/stores/movies'
@@ -114,12 +115,11 @@ describe('add movie page', () => {
   })
 
   it('shows validation errors and clears the loading state after failure', async () => {
-    create.mockRejectedValueOnce(
-      Object.assign(new Error('Validation failed'), {
-        isAxiosError: true,
-        response: { data: { errors: { title: ['The title is required'] } } },
-      })
-    )
+    const error = new FetchError('Validation failed')
+    Object.assign(error, {
+      data: { errors: { title: ['The title is required'] } },
+    })
+    create.mockRejectedValueOnce(error)
     const wrapper = await mountPage()
 
     await wrapper.find('form').trigger('submit')

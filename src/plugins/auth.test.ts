@@ -7,7 +7,8 @@ import {
   it,
   vi,
 } from 'vitest'
-import axiosClient from 'axios'
+import { ref } from 'vue'
+import { FetchError } from 'ofetch'
 import { getAuthUser, login, logout, refreshLogin } from '~/api/auth'
 
 vi.mock('~/api/auth')
@@ -18,14 +19,9 @@ const logoutApi = vi.mocked(logout)
 const refresh = vi.mocked(refreshLogin)
 const storageKey = 'myprecious.auth'
 
-const axios = Object.assign(axiosClient.create(), {
-  $get: vi.fn(),
-  $post: vi.fn(),
-  $patch: vi.fn(),
-})
-
 describe('authentication plugin', () => {
   let navigateTo: ReturnType<typeof vi.fn>
+  let authToken: ReturnType<typeof ref<string | null>>
 
   beforeAll(async () => {
     vi.stubGlobal('defineNuxtPlugin', (plugin: unknown) => plugin)
@@ -33,9 +29,10 @@ describe('authentication plugin', () => {
 
   beforeEach(() => {
     localStorage.clear()
-    delete axios.defaults.headers.common.Authorization
     vi.clearAllMocks()
     navigateTo = vi.fn()
+    authToken = ref(null)
+    vi.stubGlobal('useState', () => authToken)
     vi.stubGlobal('navigateTo', navigateTo)
   })
 
@@ -50,7 +47,7 @@ describe('authentication plugin', () => {
     }
 
     const result = await plugin.setup({
-      $axios: axios,
+      $api: vi.fn(),
     } as unknown as Parameters<typeof plugin.setup>[0])
     if (!result || !('provide' in result) || !result.provide?.auth) {
       throw new Error('Auth plugin did not provide auth')
@@ -79,9 +76,7 @@ describe('authentication plugin', () => {
     expect(getUser).toHaveBeenCalledOnce()
     expect(loggedInUser).toEqual(user)
     expect(auth.$state.user).toEqual(user)
-    expect(axios.defaults.headers.common.Authorization).toBe(
-      'Bearer access-token'
-    )
+    expect(authToken.value).toBe('Bearer access-token')
     expect(JSON.parse(localStorage.getItem(storageKey) ?? '')).toEqual({
       token: 'Bearer access-token',
       refreshToken: 'refresh-token',
@@ -99,9 +94,7 @@ describe('authentication plugin', () => {
 
     const auth = await initializeAuth()
 
-    expect(axios.defaults.headers.common.Authorization).toBe(
-      'Bearer saved-token'
-    )
+    expect(authToken.value).toBe('Bearer saved-token')
     expect(getUser).toHaveBeenCalledOnce()
     expect(auth.$state.user).toEqual(user)
   })
@@ -114,18 +107,15 @@ describe('authentication plugin', () => {
         refreshToken: 'expired-refresh-token',
       })
     )
-    refresh.mockRejectedValue(
-      Object.assign(new Error('Unauthorized'), {
-        isAxiosError: true,
-        response: { status: 401 },
-      })
-    )
+    const error = new FetchError('Unauthorized')
+    Object.assign(error, { status: 401, response: { status: 401 } })
+    refresh.mockRejectedValue(error)
 
     const auth = await initializeAuth()
 
     expect(refresh).toHaveBeenCalledWith('expired-refresh-token')
     expect(localStorage.getItem(storageKey)).toBeNull()
-    expect(axios.defaults.headers.common.Authorization).toBeUndefined()
+    expect(authToken.value).toBeNull()
     expect(auth.$state.user).toBeNull()
     expect(getUser).not.toHaveBeenCalled()
   })
@@ -135,17 +125,14 @@ describe('authentication plugin', () => {
       storageKey,
       JSON.stringify({ token: 'Bearer invalid-token' })
     )
-    getUser.mockRejectedValue(
-      Object.assign(new Error('Unauthorized'), {
-        isAxiosError: true,
-        response: { status: 401 },
-      })
-    )
+    const error = new FetchError('Unauthorized')
+    Object.assign(error, { status: 401, response: { status: 401 } })
+    getUser.mockRejectedValue(error)
 
     const auth = await initializeAuth()
 
     expect(localStorage.getItem(storageKey)).toBeNull()
-    expect(axios.defaults.headers.common.Authorization).toBeUndefined()
+    expect(authToken.value).toBeNull()
     expect(auth.$state.user).toBeNull()
   })
 
@@ -168,7 +155,7 @@ describe('authentication plugin', () => {
     expect(logoutApi).toHaveBeenCalledOnce()
     expect(auth.$state.user).toBeNull()
     expect(localStorage.getItem(storageKey)).toBeNull()
-    expect(axios.defaults.headers.common.Authorization).toBeUndefined()
+    expect(authToken.value).toBeNull()
     expect(navigateTo).toHaveBeenLastCalledWith('/login')
   })
 })

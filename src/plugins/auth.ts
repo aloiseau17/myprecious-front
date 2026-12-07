@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { isAxiosError } from 'axios'
+import { FetchError } from 'ofetch'
 import {
   getAuthUser,
   login,
@@ -17,10 +17,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export default defineNuxtPlugin({
   name: 'auth',
-  dependsOn: ['axios'],
-  async setup(nuxtApp) {
+  async setup() {
     const state = reactive<AuthState>({ user: null })
-    const $axios = nuxtApp.$axios
+    const authToken = useState<string | null>('auth-token', () => null)
     let token: string | null = null
     let refreshToken: string | null = null
     let refreshTimer: ReturnType<typeof setTimeout> | undefined
@@ -29,8 +28,8 @@ export default defineNuxtPlugin({
       token = null
       refreshToken = null
       state.user = null
+      authToken.value = null
       clearTimeout(refreshTimer)
-      delete $axios.defaults.headers.common.Authorization
       if (import.meta.client) localStorage.removeItem(storageKey)
     }
 
@@ -41,7 +40,7 @@ export default defineNuxtPlugin({
 
       token = `Bearer ${result.access_token}`
       refreshToken = result.refresh_token ?? null
-      $axios.defaults.headers.common.Authorization = token
+      authToken.value = token
 
       if (import.meta.client) {
         localStorage.setItem(
@@ -55,7 +54,7 @@ export default defineNuxtPlugin({
         refreshTimer = setTimeout(() => {
           refresh().catch((error: unknown) => {
             clearAuth()
-            if (!isAxiosError(error) || error.response?.status !== 401) {
+            if (!(error instanceof FetchError) || error.status !== 401) {
               console.error('Unable to refresh the authentication token', error)
             }
           })
@@ -126,14 +125,14 @@ export default defineNuxtPlugin({
             typeof session.refreshToken === 'string'
               ? session.refreshToken
               : null
-          $axios.defaults.headers.common.Authorization = token
+          authToken.value = token
 
           if (refreshToken) {
             try {
               await refresh()
             } catch (error: unknown) {
               clearAuth()
-              if (!isAxiosError(error) || error.response?.status !== 401)
+              if (!(error instanceof FetchError) || error.status !== 401)
                 throw error
             }
           }
@@ -142,7 +141,7 @@ export default defineNuxtPlugin({
             try {
               await fetchUser()
             } catch (error: unknown) {
-              if (!isAxiosError(error) || error.response?.status !== 401)
+              if (!(error instanceof FetchError) || error.status !== 401)
                 throw error
               clearAuth()
             }

@@ -26,7 +26,6 @@
     "@pinia/nuxt": "^1.0.3",
     "@vuelidate/core": "^2.0.3",
     "@vuelidate/validators": "^2.0.4",
-    "axios": "^1.21.1",
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "element-plus": "^2.14.8",

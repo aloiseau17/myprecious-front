@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { FetchError } from 'ofetch'
 import { updateUserPassword } from '~/api/user'
 import PasswordForm from './PasswordForm.vue'
 import { createNuxtAppStub } from '~/test-utils/nuxt'
@@ -21,17 +22,14 @@ describe('PasswordForm', () => {
   })
 
   it('shows API validation feedback when the password update fails', async () => {
-    updatePassword.mockRejectedValueOnce(
-      Object.assign(new Error('Request failed'), {
-        isAxiosError: true,
-        response: {
-          data: {
-            message: 'Validation failed',
-            errors: { old_password: ['The old password is incorrect'] },
-          },
-        },
-      })
-    )
+    const error = new FetchError('Request failed')
+    Object.assign(error, {
+      data: {
+        message: 'Validation failed',
+        errors: { old_password: ['The old password is incorrect'] },
+      },
+    })
+    updatePassword.mockRejectedValueOnce(error)
     const wrapper = mount(PasswordForm)
 
     await wrapper.get('#old_password').setValue('incorrect')

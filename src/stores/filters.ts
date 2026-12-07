@@ -20,6 +20,7 @@ export const useFiltersStore = defineStore('filters', () => {
       data.rating === 'fantastic' || data.rating === 'bad' ? data.rating : null
     types.value = data.types || null
     director.value = data.director || null
+    first_letter.value = data.first_letter || null
   }
 
   return { rating, types, director, first_letter, values, saveValues }

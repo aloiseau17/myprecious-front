@@ -4,9 +4,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import MoviesPage from './index.vue'
+import { searchMovies } from '~/api/movies'
 import { useMoviesStore } from '~/stores/movies'
 import { createMovie as movie } from '~/test-utils/movie'
 import { createNuxtAppStub } from '~/test-utils/nuxt'
+
+vi.mock('~/api/movies')
+
+const search = vi.mocked(searchMovies)
 
 const axios = {
   get: vi.fn(),
@@ -42,6 +47,30 @@ describe('seen movies page', () => {
   afterEach(() => {
     vi.clearAllMocks()
     vi.unstubAllGlobals()
+  })
+
+  it('shows the empty state when the list has no movies', async () => {
+    search
+      .mockResolvedValueOnce({ current_page: 1, last_page: 1 })
+      .mockResolvedValueOnce({ data: [], current_page: 1, last_page: 1 })
+    const store = useMoviesStore()
+    store.listPath = null
+    store.firstRewatch = null
+    store.movies = []
+
+    const wrapper = mount(PageHost, {
+      global: {
+        plugins: [router],
+        stubs: {
+          MovieItem: true,
+          Filters: true,
+        },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain("This's quite empty here...")
+    expect(wrapper.findComponent({ name: 'MovieItem' }).exists()).toBe(false)
   })
 
   it('passes the rewatch movie first to the movie items', async () => {

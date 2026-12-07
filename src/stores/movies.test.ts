@@ -158,6 +158,44 @@ describe('movies store', () => {
     expect(store.currentPage).toBe(2)
   })
 
+  it('keeps the current list when the next-page response has no data', async () => {
+    const listedMovie = movie(1, 'Arrival')
+    search.mockResolvedValueOnce({
+      data: [listedMovie],
+      current_page: 1,
+      last_page: 2,
+    })
+    search.mockResolvedValueOnce({ current_page: 2, last_page: 2 })
+    const store = useMoviesStore()
+    await store.fetchMovies({
+      params: { number: 10, seen: 1 },
+      listPath: '/movies',
+    })
+
+    await store.fetchNextPage({ params: { number: 10, seen: 1 } })
+
+    expect(store.movies).toEqual([listedMovie])
+    expect(store.currentPage).toBe(1)
+    expect(store.lastPage).toBe(2)
+    expect(search).toHaveBeenCalledTimes(2)
+  })
+
+  it('resets the current list state before another list is loaded', () => {
+    const store = useMoviesStore()
+    store.currentPage = 3
+    store.lastPage = 4
+    store.listPath = '/movies'
+    store.movies = [movie(1, 'Arrival')]
+
+    store.resetMoviesList()
+
+    expect(store.currentPage).toBe(0)
+    expect(store.lastPage).toBe(1)
+    expect(store.listPath).toBeNull()
+    expect(store.movies).toEqual([])
+    expect(store.hasMovies).toBe(false)
+  })
+
   it('clears rewatch state when filters are applied', async () => {
     const rewatch = movie(1, 'The Matrix')
     search.mockResolvedValueOnce({

@@ -4,18 +4,19 @@ import { searchMovies } from '~/api/movies'
 import { useMoviesStore } from './movies'
 import { createMovie as movie } from '~/test-utils/movie'
 import { createNuxtAppStub } from '~/test-utils/nuxt'
+import type { Auth } from '~/types/auth'
 
 vi.mock('~/api/movies')
 
 const search = vi.mocked(searchMovies)
 
-const auth = {
+const auth: Auth = {
   $state: {
     user: {
       email: 'user@example.com',
       user_options: {
-        list_order: 'title',
-        list_order_by: 'asc',
+        list_order: 'asc',
+        list_order_by: 'title',
       },
     },
   },
@@ -42,15 +43,15 @@ describe('movies store', () => {
     const store = useMoviesStore()
 
     const result = await store.fetchMovies({
-      params: { number: 10, seen: 1 },
+      params: { number: 10, seen: true },
       listPath: '/movies',
     })
 
     expect(search).toHaveBeenCalledWith({
       number: 10,
-      seen: 1,
-      order: 'title',
-      order_by: 'asc',
+      seen: true,
+      order: 'asc',
+      order_by: 'title',
       not_in: [],
     })
     expect(result).toEqual(movies)
@@ -68,7 +69,7 @@ describe('movies store', () => {
     store.lastPage = 4
 
     await store.fetchMovies({
-      params: { number: 10, seen: 1 },
+      params: { number: 10, seen: true },
       listPath: '/movies',
     })
 
@@ -81,6 +82,7 @@ describe('movies store', () => {
   it('fetches and prepends a random rewatch movie while excluding it from the list request', async () => {
     const rewatch = movie(2, 'The Matrix')
     const listedMovie = movie(3, 'Arrival')
+    const nextMovie = movie(4, 'Moonlight')
     search
       .mockResolvedValueOnce({
         data: [rewatch],
@@ -92,32 +94,47 @@ describe('movies store', () => {
         current_page: 1,
         last_page: 2,
       })
+      .mockResolvedValueOnce({
+        data: [nextMovie],
+        current_page: 2,
+        last_page: 2,
+      })
     const store = useMoviesStore()
 
     await store.fetchMovies({
-      params: { number: 10, seen: 1, rating: 'fantastic' },
+      params: { number: 10, seen: true, rating: 'fantastic' },
       newFirstRandom: true,
       listPath: '/movies',
     })
 
     expect(search).toHaveBeenNthCalledWith(1, {
       number: 1,
-      seen: 1,
+      seen: true,
       rating: 'fantastic',
-      random: '1',
+      random: true,
     })
     expect(search).toHaveBeenNthCalledWith(2, {
       number: 9,
-      seen: 1,
+      seen: true,
       rating: 'fantastic',
       not_in: [rewatch.id],
-      order: 'title',
-      order_by: 'asc',
+      order: 'asc',
+      order_by: 'title',
     })
     expect(store.firstRewatch).toEqual(rewatch)
     expect(store.movies).toEqual([listedMovie])
     expect(store.moviesWithRewatch(true)).toEqual([rewatch, listedMovie])
     expect(store.moviesWithRewatch()).toEqual([listedMovie])
+
+    await store.fetchNextPage({
+      params: { number: 10, seen: true, rating: 'fantastic' },
+    })
+
+    expect(search).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({ offset: 9 })
+    )
+    expect(store.movies).toEqual([listedMovie, nextMovie])
   })
 
   it.todo('defaults to 10 movies when no number is provided')
@@ -138,20 +155,20 @@ describe('movies store', () => {
       })
     const store = useMoviesStore()
     await store.fetchMovies({
-      params: { number: 10, seen: 1 },
+      params: { number: 10, seen: true },
       listPath: '/movies',
     })
 
-    await store.fetchNextPage({ params: { number: 10, seen: 1 } })
-    await store.fetchNextPage({ params: { number: 10, seen: 1 } })
+    await store.fetchNextPage({ params: { number: 10, seen: true } })
+    await store.fetchNextPage({ params: { number: 10, seen: true } })
 
     expect(search).toHaveBeenNthCalledWith(2, {
       number: 10,
-      seen: 1,
+      seen: true,
       not_in: [],
-      order: 'title',
-      order_by: 'asc',
-      page: 2,
+      order: 'asc',
+      order_by: 'title',
+      offset: 10,
     })
     expect(search).toHaveBeenCalledTimes(2)
     expect(store.movies).toEqual([firstMovie, nextMovie])
@@ -168,11 +185,11 @@ describe('movies store', () => {
     search.mockResolvedValueOnce({ current_page: 2, last_page: 2 })
     const store = useMoviesStore()
     await store.fetchMovies({
-      params: { number: 10, seen: 1 },
+      params: { number: 10, seen: true },
       listPath: '/movies',
     })
 
-    await store.fetchNextPage({ params: { number: 10, seen: 1 } })
+    await store.fetchNextPage({ params: { number: 10, seen: true } })
 
     expect(store.movies).toEqual([listedMovie])
     expect(store.currentPage).toBe(1)
@@ -207,9 +224,13 @@ describe('movies store', () => {
     store.firstRewatch = rewatch
     store.defaultParams.not_in = [rewatch.id]
 
-    await store.filterMovies({ number: 10, seen: 1, rating: 'bad' })
+    await store.filterMovies({ number: 10, seen: true, rating: 'bad' })
 
-    expect(search).toHaveBeenCalledWith({ number: 10, seen: 1, rating: 'bad' })
+    expect(search).toHaveBeenCalledWith({
+      number: 10,
+      seen: true,
+      rating: 'bad',
+    })
     expect(store.firstRewatch).toBeNull()
     expect(store.defaultParams.not_in).toEqual([])
   })
@@ -227,7 +248,7 @@ describe('movies store', () => {
     store.currentPage = 2
     store.lastPage = 5
 
-    await store.filterMovies({ number: 10, seen: 1, rating: 'bad' })
+    await store.filterMovies({ number: 10, seen: true, rating: 'bad' })
 
     expect(store.movies).toEqual([filteredMovie])
     expect(store.currentPage).toBe(1)
@@ -238,7 +259,7 @@ describe('movies store', () => {
     search.mockResolvedValueOnce({ current_page: 1, last_page: 1 })
     const store = useMoviesStore()
 
-    await expect(store.filterMovies({ seen: 1 })).rejects.toThrow(
+    await expect(store.filterMovies({ seen: true })).rejects.toThrow(
       'Movie search response is missing data'
     )
   })

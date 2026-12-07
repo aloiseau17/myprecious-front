@@ -16,7 +16,7 @@
     <form class="form" @submit.prevent="updateUserSettings">
       <div class="form__group">
         <label for="email">Email</label>
-        <input v-model="email" type="email" />
+        <input v-model="email" type="email" required />
       </div>
 
       <div class="form__footer">

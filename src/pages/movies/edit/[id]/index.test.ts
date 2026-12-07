@@ -116,7 +116,7 @@ describe('edit movie page', () => {
     expect(saveMovie).toHaveBeenCalledTimes(1)
     const updateCall = saveMovie.mock.calls[0]
     if (!updateCall) throw new Error('Update API was not called')
-    expect(updateCall[0]).toBe('37')
+    expect(updateCall[0]).toBe(37)
     const formData = updateCall[1]
     expect(formData).toBeInstanceOf(FormData)
     expect(Object.fromEntries(formData.entries())).toMatchObject({
@@ -128,7 +128,6 @@ describe('edit movie page', () => {
       rating: 'bad',
       possession_state: 'own',
       seen: 'true',
-      _method: 'patch',
     })
     expect(moviesStore.movies).toEqual([])
     expect(moviesStore.currentPage).toBe(0)

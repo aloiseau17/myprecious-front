@@ -32,7 +32,7 @@ const moviesStore = useMoviesStore()
 const listPath = '/movies'
 const defaultParams = {
   number: 10,
-  seen: 1,
+  seen: true,
 } as const
 const { filterMovies } = useManageMovieList(defaultParams)
 const movies = computed(() => moviesStore.moviesWithRewatch(true))

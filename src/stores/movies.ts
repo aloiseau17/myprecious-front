@@ -27,6 +27,7 @@ export const useMoviesStore = defineStore('movies', () => {
   const lastPage = ref(1)
   const listPath = ref<string | null>(null)
   const movies = ref<Movie[]>([])
+  const nextOffset = ref(0)
 
   const hasMovies = computed(() => movies.value.length > 0)
   const moviesWithRewatch = computed(
@@ -42,9 +43,9 @@ export const useMoviesStore = defineStore('movies', () => {
 
     const res = await searchMovies({
       number: 1,
-      seen: 1,
+      seen: true,
       rating: 'fantastic',
-      random: '1',
+      random: true,
     })
 
     const firstRandomMovie = res.data?.[0]
@@ -72,6 +73,8 @@ export const useMoviesStore = defineStore('movies', () => {
 
     const res = await searchMovies(params)
     currentPage.value = 1
+    nextOffset.value =
+      (params.offset ?? 0) + (params.number ?? res.data?.length ?? 0)
 
     if (!res.data) {
       lastPage.value = 1
@@ -92,13 +95,14 @@ export const useMoviesStore = defineStore('movies', () => {
 
     if (currentPage.value >= lastPage.value) return
 
-    params.page = currentPage.value + 1
+    params.offset = nextOffset.value
 
     const res = await searchMovies(params)
     if (!res.data) return
 
     currentPage.value = res.current_page
     lastPage.value = res.last_page
+    nextOffset.value += params.number ?? res.data.length
     movies.value = movies.value.concat(res.data)
   }
 
@@ -110,12 +114,14 @@ export const useMoviesStore = defineStore('movies', () => {
     firstRewatch.value = null
     currentPage.value = res.current_page
     lastPage.value = res.last_page
+    nextOffset.value = (params.offset ?? 0) + (params.number ?? res.data.length)
     movies.value = res.data
   }
 
   function resetMoviesList() {
     currentPage.value = 0
     lastPage.value = 1
+    nextOffset.value = 0
     listPath.value = null
     movies.value = []
   }

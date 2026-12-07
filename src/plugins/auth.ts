@@ -6,7 +6,7 @@ import {
   logout as logoutApi,
   refreshLogin,
 } from '~/api/auth'
-import type { AuthTokens } from '~/api/auth'
+import type { AuthTokens, LoginCredentials } from '~/api/auth'
 import type { AuthState } from '~/types/auth'
 
 const storageKey = 'myprecious.auth'
@@ -87,7 +87,7 @@ export default defineNuxtPlugin({
       $state: state,
       async loginWith(
         _strategy: string,
-        { data }: { data: Record<string, unknown> }
+        { data }: { data: LoginCredentials }
       ): Promise<User | null> {
         clearAuth()
         setTokens(await login(data))

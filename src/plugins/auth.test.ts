@@ -148,7 +148,9 @@ describe('authentication plugin', () => {
     loginApi.mockResolvedValue({ access_token: 'access-token' })
     getUser.mockResolvedValue({ email: 'user@example.com' })
     const auth = await initializeAuth()
-    await auth.loginWith('myprecious', { data: {} })
+    await auth.loginWith('myprecious', {
+      data: { username: 'user@example.com', password: 'secret' },
+    })
 
     await auth.logout()
 

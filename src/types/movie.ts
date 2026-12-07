@@ -1,3 +1,5 @@
+import type { UserListOrder, UserListOrderBy } from '~/types/user'
+
 export type MovieRating = 'fantastic' | 'bad'
 
 export type MoviePossessionState = 'own' | 'to_own'
@@ -27,16 +29,16 @@ export interface Movie {
 
 export interface MovieSearchParams {
   [key: string]: unknown
-  number?: number
-  page?: number
-  seen?: number
+  number?: number | null
+  offset?: number | null
+  seen?: boolean | null
   rating?: MovieRating | null
   possession_state?: MoviePossessionState | null
-  order?: string
-  order_by?: string
+  order?: UserListOrder | null
+  order_by?: UserListOrderBy | null
   types?: string | null
   director?: string | null
   first_letter?: string | null
-  random?: string
-  not_in?: number[]
+  random?: boolean | null
+  not_in?: number[] | null
 }

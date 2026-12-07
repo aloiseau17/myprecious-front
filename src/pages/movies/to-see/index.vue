@@ -32,7 +32,7 @@ const moviesStore = useMoviesStore()
 const listPath = '/movies/to-see'
 const defaultParams = {
   number: 10,
-  seen: 0,
+  seen: false,
 } as const
 const { filterMovies } = useManageMovieList(defaultParams)
 const movies = computed(() => moviesStore.movies)

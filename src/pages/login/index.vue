@@ -75,8 +75,8 @@ import { getErrorMessage } from '~/utils/errorMessage'
 definePageMeta({ layout: 'login', auth: false })
 
 const form = reactive({
-  username: null,
-  password: null,
+  username: '',
+  password: '',
 })
 const error = ref<string | null>(null)
 const isloading = ref(false)

@@ -8,6 +8,7 @@ export default defineNuxtPlugin({
     const api = $fetch.create({
       baseURL: config.public.apiUrl,
       retry: 0,
+      headers: { Accept: 'application/json' },
       onRequest({ options }) {
         if (authToken.value) {
           options.headers.set('Authorization', authToken.value)

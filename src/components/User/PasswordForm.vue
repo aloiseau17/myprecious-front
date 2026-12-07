@@ -16,12 +16,23 @@
     <form class="form" @submit.prevent="updateUserSettings">
       <div class="form__group">
         <label for="old_password">Old password</label>
-        <input id="old_password" v-model="old_password" type="password" />
+        <input
+          id="old_password"
+          v-model="old_password"
+          type="password"
+          required
+        />
       </div>
 
       <div class="form__group">
         <label for="new_password">New password</label>
-        <input id="new_password" v-model="password" type="password" />
+        <input
+          id="new_password"
+          v-model="password"
+          type="password"
+          minlength="6"
+          required
+        />
       </div>
 
       <div class="form__group">
@@ -30,6 +41,8 @@
           id="password_confirmation"
           v-model="password_confirmation"
           type="password"
+          minlength="6"
+          required
         />
       </div>
 
@@ -53,9 +66,9 @@ import { ref } from 'vue'
 import { useUserStore } from '~/stores/user'
 
 const userStore = useUserStore()
-const old_password = ref<string | null>(null)
-const password = ref<string | null>(null)
-const password_confirmation = ref<string | null>(null)
+const old_password = ref('')
+const password = ref('')
+const password_confirmation = ref('')
 const loading = ref(false)
 const errors = ref<Record<string, string[]> | null>(null)
 const message = ref<string | null>(null)

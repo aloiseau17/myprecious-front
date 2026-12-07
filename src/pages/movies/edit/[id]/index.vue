@@ -271,9 +271,8 @@ async function updateMovie() {
     formData.append('file_remove', String(file_remove.value))
   if (poster_link.value) formData.append('poster_link', poster_link.value)
   if (file.value) formData.append('file', file.value)
-  formData.append('_method', 'patch')
 
-  await saveMovie(String(route.params.id), formData)
+  await saveMovie(Number(route.params.id), formData)
     .then(() => {
       moviesStore.resetMoviesList()
       navigateTo({

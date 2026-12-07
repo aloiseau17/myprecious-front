@@ -1,5 +1,5 @@
 export async function sendPasswordResetLink(data: {
-  email: string | null
+  email: string
   url: string
 }): Promise<void> {
   const { $api } = useNuxtApp()
@@ -7,9 +7,9 @@ export async function sendPasswordResetLink(data: {
 }
 
 export async function resetPassword(data: {
-  email: string | null
-  password: string | null
-  password_confirmation: string | null
+  email: string
+  password: string
+  password_confirmation: string
   token: string
 }): Promise<void> {
   const { $api } = useNuxtApp()

@@ -6,9 +6,12 @@ export interface AuthTokens {
   expires_in?: number
 }
 
-export async function login(
-  data: Record<string, unknown>
-): Promise<AuthTokens> {
+export interface LoginCredentials {
+  username: string
+  password: string
+}
+
+export async function login(data: LoginCredentials): Promise<AuthTokens> {
   const { $api } = useNuxtApp()
   return $api<AuthTokens>('/api/login', { method: 'POST', body: data })
 }

@@ -21,8 +21,9 @@
           id="email"
           v-model.trim="form.email"
           name="email"
-          type="text"
+          type="email"
           placeholder="you@email.com"
+          required
           @blur="v$.email.$touch()"
         />
         <div v-if="v$.email.$dirty && v$.email.required.$invalid" class="error">
@@ -37,6 +38,8 @@
           v-model.trim="form.password"
           name="password"
           type="password"
+          minlength="8"
+          required
           @blur="v$.password.$touch()"
         />
         <div
@@ -74,8 +77,8 @@ definePageMeta({ layout: 'login', auth: false })
 
 const route = useRoute()
 const form = reactive({
-  email: null,
-  password: null,
+  email: '',
+  password: '',
   token: String(route.params.token),
 })
 const error = ref<string | null>(null)

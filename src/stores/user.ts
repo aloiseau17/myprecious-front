@@ -5,9 +5,10 @@ import {
   updateUserOptions,
   updateUserPassword,
 } from '~/api/user'
+import type { UserOptions, UserPasswordUpdate } from '~/types/user'
 
 export const useUserStore = defineStore('user', () => {
-  async function updateSettings(data: Record<string, string>) {
+  async function updateSettings(data: UserOptions) {
     await updateUserOptions(data)
   }
 
@@ -20,11 +21,7 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  async function updatePassword(data: {
-    old_password: string | null
-    password: string | null
-    password_confirmation: string | null
-  }) {
+  async function updatePassword(data: UserPasswordUpdate) {
     try {
       return await updateUserPassword(data)
     } catch (error: unknown) {

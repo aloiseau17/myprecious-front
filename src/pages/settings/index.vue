@@ -36,6 +36,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useMoviesStore } from '~/stores/movies'
 import { useNavigationStore } from '~/stores/navigation'
 import { useUserStore } from '~/stores/user'
+import type { UserListOrder, UserListOrderBy } from '~/types/user'
 
 definePageMeta({ layout: 'form' })
 
@@ -50,9 +51,9 @@ const order = computed(() => {
   if (!user.value?.user_options) return 'created_at__desc'
 
   return (
-    user.value.user_options.list_order_by +
+    (user.value.user_options.list_order_by ?? 'created_at') +
     '__' +
-    user.value.user_options.list_order
+    (user.value.user_options.list_order ?? 'DESC')
   ).toLowerCase()
 })
 
@@ -60,11 +61,19 @@ onMounted(() => {
   orderSelected.value = order.value
 })
 
+function isListOrder(value: string | undefined): value is UserListOrder {
+  return ['ASC', 'DESC', 'asc', 'desc'].includes(value ?? '')
+}
+
+function isListOrderBy(value: string | undefined): value is UserListOrderBy {
+  return ['created_at', 'title'].includes(value ?? '')
+}
+
 async function updateUserSettings() {
   if (!orderSelected.value) return
 
   const [list_order_by, list_order] = orderSelected.value.split('__')
-  if (!list_order_by || !list_order)
+  if (!isListOrderBy(list_order_by) || !isListOrder(list_order))
     throw new Error('Invalid list order setting')
 
   const data = {

@@ -21,8 +21,9 @@
           id="email"
           v-model.trim="form.email"
           name="email"
-          type="text"
+          type="email"
           placeholder="you@email.com"
+          required
           @blur="v$.email.$touch()"
         />
         <div v-if="v$.email.$dirty && v$.email.required.$invalid" class="error">
@@ -55,7 +56,7 @@ import { sendPasswordResetLink } from '~/api/password'
 
 definePageMeta({ layout: 'login', auth: false })
 
-const form = reactive({ email: null })
+const form = reactive({ email: '' })
 const sent = ref(false)
 const error = ref<string | null>(null)
 const isloading = ref(false)

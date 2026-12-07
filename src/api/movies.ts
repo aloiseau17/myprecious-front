@@ -10,7 +10,9 @@ export async function searchMovies(
   params: MovieSearchParams
 ): Promise<MovieSearchResponse> {
   const { $api } = useNuxtApp()
-  return $api<MovieSearchResponse>('/api/movies/search', { query: params })
+  const { not_in, ...query } = params
+  if (not_in?.length) query['not_in[]'] = not_in.map(String)
+  return $api<MovieSearchResponse>('/api/movies/search', { query })
 }
 
 export async function getMovie(id: string | number): Promise<Movie> {
@@ -24,9 +26,9 @@ export async function createMovie(formData: FormData): Promise<void> {
 }
 
 export async function updateMovie(
-  id: string | number,
+  id: number,
   formData: FormData
 ): Promise<void> {
   const { $api } = useNuxtApp()
-  await $api(`/api/movies/${id}`, { method: 'POST', body: formData })
+  await $api(`/api/movies/${id}`, { method: 'PATCH', body: formData })
 }

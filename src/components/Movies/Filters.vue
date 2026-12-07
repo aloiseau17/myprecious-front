@@ -29,7 +29,7 @@
       </div>
 
       <form class="filters__inner" @submit.prevent="filter">
-        <fieldset>
+        <fieldset :disabled="disabled">
           <legend>By rating</legend>
 
           <div class="form__group__radio">
@@ -66,7 +66,7 @@
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset :disabled="disabled">
           <legend>By type</legend>
           <input
             id="types"
@@ -77,7 +77,7 @@
           />
         </fieldset>
 
-        <fieldset>
+        <fieldset :disabled="disabled">
           <legend>By director</legend>
           <input
             id="director"
@@ -88,7 +88,7 @@
           />
         </fieldset>
 
-        <fieldset>
+        <fieldset :disabled="disabled">
           <legend>Movie begining with...</legend>
           <input
             id="firstLetter"
@@ -100,7 +100,12 @@
         </fieldset>
 
         <div class="form__footer">
-          <input class="btn" type="submit" value="Filter" />
+          <input
+            class="btn"
+            type="submit"
+            value="Filter"
+            :disabled="disabled"
+          />
           <a class="form__cancel" @click.prevent="open = false">cancel</a>
         </div>
       </form>
@@ -116,6 +121,7 @@ import { useNavigationStore } from '~/stores/navigation'
 const emit = defineEmits<{
   'filter-movies': [filters: Record<string, string>]
 }>()
+defineProps<{ disabled?: boolean }>()
 const filtersStore = useFiltersStore()
 const navigationStore = useNavigationStore()
 const route = useRoute()

@@ -29,7 +29,7 @@ describe('movies store', () => {
   })
 
   afterEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
     vi.unstubAllGlobals()
   })
 
@@ -175,6 +175,136 @@ describe('movies store', () => {
     expect(store.currentPage).toBe(2)
   })
 
+  it('does not request the same next page while a request is pending', async () => {
+    const firstMovie = movie(1, 'Arrival')
+    const nextMovie = movie(2, 'The Matrix')
+    const nextPage =
+      Promise.withResolvers<Awaited<ReturnType<typeof searchMovies>>>()
+    search
+      .mockResolvedValueOnce({
+        data: [firstMovie],
+        current_page: 1,
+        last_page: 2,
+      })
+      .mockReturnValueOnce(nextPage.promise)
+    const store = useMoviesStore()
+    await store.fetchMovies({
+      params: { number: 10, seen: true },
+      listPath: '/movies',
+    })
+
+    const firstRequest = store.fetchNextPage({
+      params: { number: 10, seen: true },
+    })
+    const duplicateRequest = store.fetchNextPage({
+      params: { number: 10, seen: true },
+    })
+
+    expect(search).toHaveBeenCalledTimes(2)
+    expect(store.isLoading).toBe(true)
+
+    nextPage.resolve({
+      data: [nextMovie],
+      current_page: 2,
+      last_page: 2,
+    })
+    await Promise.all([firstRequest, duplicateRequest])
+
+    expect(store.movies).toEqual([firstMovie, nextMovie])
+    expect(store.isLoading).toBe(false)
+  })
+
+  it('ignores a stale list response after a newer list request starts', async () => {
+    const previousMovie = movie(1, 'Arrival')
+    const currentMovie = movie(2, 'The Matrix')
+    const previousRequest =
+      Promise.withResolvers<Awaited<ReturnType<typeof searchMovies>>>()
+    search.mockReturnValueOnce(previousRequest.promise).mockResolvedValueOnce({
+      data: [currentMovie],
+      current_page: 1,
+      last_page: 1,
+    })
+    const store = useMoviesStore()
+
+    const staleFetch = store.fetchMovies({
+      params: { number: 10, seen: true },
+      listPath: '/movies',
+    })
+    await store.fetchMovies({
+      params: { number: 10, seen: false },
+      listPath: '/movies/to-see',
+    })
+
+    previousRequest.resolve({
+      data: [previousMovie],
+      current_page: 1,
+      last_page: 1,
+    })
+    await staleFetch
+
+    expect(store.listPath).toBe('/movies/to-see')
+    expect(store.movies).toEqual([currentMovie])
+  })
+
+  it('exposes and retries a failed initial list request', async () => {
+    const listedMovie = movie(1, 'Arrival')
+    search
+      .mockRejectedValueOnce(new Error('Network unavailable'))
+      .mockResolvedValueOnce({
+        data: [listedMovie],
+        current_page: 1,
+        last_page: 1,
+      })
+    const store = useMoviesStore()
+
+    await store.fetchMovies({
+      params: { number: 10, seen: true },
+      listPath: '/movies',
+    })
+
+    expect(store.searchError).toBe(true)
+    expect(store.isLoading).toBe(false)
+
+    await store.retrySearch()
+
+    expect(store.searchError).toBe(false)
+    expect(store.movies).toEqual([listedMovie])
+    expect(store.listPath).toBe('/movies')
+  })
+
+  it('exposes and retries a failed next-page request', async () => {
+    const firstMovie = movie(1, 'Arrival')
+    const nextMovie = movie(2, 'The Matrix')
+    search
+      .mockResolvedValueOnce({
+        data: [firstMovie],
+        current_page: 1,
+        last_page: 2,
+      })
+      .mockRejectedValueOnce(new Error('Network unavailable'))
+      .mockResolvedValueOnce({
+        data: [nextMovie],
+        current_page: 2,
+        last_page: 2,
+      })
+    const store = useMoviesStore()
+    await store.fetchMovies({
+      params: { number: 10, seen: true },
+      listPath: '/movies',
+    })
+
+    await store.fetchNextPage({ params: { number: 10, seen: true } })
+
+    expect(store.searchError).toBe(true)
+    expect(store.isLoading).toBe(false)
+
+    await store.retrySearch()
+
+    expect(store.searchError).toBe(false)
+    expect(store.movies).toEqual([firstMovie, nextMovie])
+    expect(search).toHaveBeenCalledTimes(3)
+  })
+
   it('keeps the current list when the next-page response has no data', async () => {
     const listedMovie = movie(1, 'Arrival')
     search.mockResolvedValueOnce({
@@ -259,8 +389,9 @@ describe('movies store', () => {
     search.mockResolvedValueOnce({ current_page: 1, last_page: 1 })
     const store = useMoviesStore()
 
-    await expect(store.filterMovies({ seen: true })).rejects.toThrow(
-      'Movie search response is missing data'
-    )
+    await store.filterMovies({ seen: true })
+
+    expect(store.searchError).toBe(true)
+    expect(store.isLoading).toBe(false)
   })
 })

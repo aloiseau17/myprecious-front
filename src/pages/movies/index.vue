@@ -4,25 +4,35 @@
       <h1>Seen movies</h1>
     </div>
 
-    <div v-if="movies.length">
-      <ul class="content__list">
-        <li v-for="movie in movies" :key="movie.id" class="content__list__item">
-          <MovieItem :movie="movie" />
-        </li>
-      </ul>
+    <ul v-if="movies.length" class="content__list">
+      <li v-for="movie in movies" :key="movie.id" class="content__list__item">
+        <MovieItem :movie="movie" />
+      </li>
+    </ul>
 
-      <!-- Filters -->
-      <Filters @filter-movies="beforeFilterMovies" />
-    </div>
+    <NoMovie v-else-if="!moviesStore.isLoading && !moviesStore.searchError" />
 
-    <!-- No content -->
-    <NoMovie v-if="!movies.length" />
+    <MovieListPagination
+      :has-error="moviesStore.searchError"
+      :has-more="moviesStore.hasNextPage"
+      :has-movies="movies.length > 0"
+      :is-loading="moviesStore.isLoading"
+      :is-loading-next-page="moviesStore.isLoadingNextPage"
+      @load-more="loadNextPage"
+      @retry="moviesStore.retrySearch"
+    />
+
+    <Filters
+      :disabled="moviesStore.isLoading"
+      @filter-movies="beforeFilterMovies"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import MovieItem from '~/components/Movies/MovieItem.vue'
+import MovieListPagination from '~/components/Movies/MovieListPagination.vue'
 import NoMovie from '~/components/Movies/NoMovie.vue'
 import Filters from '~/components/Movies/Filters.vue'
 import { useManageMovieList } from '~/composables/useManageMovieList'
@@ -34,15 +44,18 @@ const defaultParams = {
   number: 10,
   seen: true,
 } as const
-const { filterMovies } = useManageMovieList(defaultParams)
-const movies = computed(() => moviesStore.moviesWithRewatch(true))
+const { filterMovies, loadNextPage } = useManageMovieList(defaultParams)
+const movies = computed(() =>
+  moviesStore.listPath === listPath ? moviesStore.moviesWithRewatch(true) : []
+)
 
 await callOnce(
   'movies-seen-list',
   async () => {
-    const hasMovies = moviesStore.listPath === listPath && moviesStore.hasMovies
+    const hasLoadedList =
+      moviesStore.listPath === listPath && moviesStore.currentPage > 0
 
-    if (!hasMovies)
+    if (!hasLoadedList)
       await moviesStore.fetchMovies({
         params: defaultParams,
         newFirstRandom: true,

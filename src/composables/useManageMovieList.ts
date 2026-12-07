@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted } from 'vue'
+import { onMounted } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { useFiltersStore } from '~/stores/filters'
 import { useMoviesStore } from '~/stores/movies'
@@ -14,28 +14,25 @@ export function useManageMovieList(defaultParams: MovieSearchParams) {
   async function filterMovies(data: MovieSearchParams, newFirstRandom = false) {
     const params = { ...defaultParams, ...data }
 
-    return await moviesStore.fetchMovies({
+    const result = await moviesStore.fetchMovies({
       params,
       newFirstRandom,
       listPath: route.path,
     })
+
+    if (!moviesStore.searchError) window.scrollTo({ top: 0 })
+
+    return result
   }
 
-  function handleScroll() {
-    const bottomOfWindow =
-      document.documentElement.scrollTop + window.innerHeight ===
-      document.documentElement.offsetHeight
-
-    if (!bottomOfWindow) return
-
+  async function loadNextPage() {
     const filterValues = filtersStore.values
     const params = { ...defaultParams, ...filterValues }
 
-    moviesStore.fetchNextPage({ params })
+    await moviesStore.fetchNextPage({ params })
   }
 
-  onMounted(() => window.addEventListener('scroll', handleScroll))
-  onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll))
+  onMounted(() => window.scrollTo({ top: 0 }))
 
   onBeforeRouteLeave((to, from) => {
     navigationStore.savePage({
@@ -44,5 +41,5 @@ export function useManageMovieList(defaultParams: MovieSearchParams) {
     })
   })
 
-  return { filterMovies }
+  return { filterMovies, loadNextPage }
 }

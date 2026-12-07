@@ -10,17 +10,28 @@
       </li>
     </ul>
 
-    <!-- No content -->
-    <p v-if="!movies.length">No movies found.</p>
+    <p v-else-if="!moviesStore.isLoading && !moviesStore.searchError">
+      No movies found.
+    </p>
 
-    <!-- Filters -->
-    <Filters @filter-movies="filterMovies" />
+    <MovieListPagination
+      :has-error="moviesStore.searchError"
+      :has-more="moviesStore.hasNextPage"
+      :has-movies="movies.length > 0"
+      :is-loading="moviesStore.isLoading"
+      :is-loading-next-page="moviesStore.isLoadingNextPage"
+      @load-more="loadNextPage"
+      @retry="moviesStore.retrySearch"
+    />
+
+    <Filters :disabled="moviesStore.isLoading" @filter-movies="filterMovies" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import MovieItem from '~/components/Movies/MovieItem.vue'
+import MovieListPagination from '~/components/Movies/MovieListPagination.vue'
 import Filters from '~/components/Movies/Filters.vue'
 import { useManageMovieList } from '~/composables/useManageMovieList'
 import { useMoviesStore } from '~/stores/movies'
@@ -31,15 +42,18 @@ const defaultParams = {
   number: 10,
   possession_state: 'to_own',
 } as const
-const { filterMovies } = useManageMovieList(defaultParams)
-const movies = computed(() => moviesStore.movies)
+const { filterMovies, loadNextPage } = useManageMovieList(defaultParams)
+const movies = computed(() =>
+  moviesStore.listPath === listPath ? moviesStore.movies : []
+)
 
 await callOnce(
   'movies-to-buy-list',
   async () => {
-    const hasMovies = moviesStore.listPath === listPath && moviesStore.hasMovies
+    const hasLoadedList =
+      moviesStore.listPath === listPath && moviesStore.currentPage > 0
 
-    if (!hasMovies)
+    if (!hasLoadedList)
       await moviesStore.fetchMovies({
         params: defaultParams,
         listPath,

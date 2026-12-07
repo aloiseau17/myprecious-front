@@ -24,6 +24,7 @@ describe('seen movies page', () => {
 
   beforeEach(async () => {
     setActivePinia(createPinia())
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: '/movies', component: MoviesPage }],
@@ -43,7 +44,8 @@ describe('seen movies page', () => {
   })
 
   afterEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 

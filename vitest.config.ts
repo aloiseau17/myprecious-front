@@ -13,6 +13,9 @@ export default defineConfig({
       '~': srcDir,
     },
   },
+  define: {
+    'import.meta.client': 'true',
+  },
   css: {
     preprocessorOptions: {
       scss: {

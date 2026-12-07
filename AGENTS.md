@@ -24,6 +24,7 @@
 - Run `npm run lint` and `npm run format` after code changes. Run `npm run typecheck` to validate TypeScript. Run `npm test` for Vitest tests.
 - Write focused component tests as `*.test.ts` files under `src/`, using Vitest, Vue Test Utils, and jsdom. Run `npm run build` when changes affect Nuxt configuration, dependencies, or application build behavior.
 - Use `Promise.withResolvers()` in tests that need to control when a promise settles.
+- Keep mutable test state local to each test. Prefer a setup function that accepts scenario inputs and returns test dependencies over suite-scoped mutable variables; reserve shared variables for setup that is genuinely common.
 
 ## Agent skills
 

@@ -1,14 +1,15 @@
 import { reactive } from 'vue'
 import { isAxiosError } from 'axios'
+import {
+  getAuthUser,
+  login,
+  logout as logoutApi,
+  refreshLogin,
+} from '~/api/auth'
+import type { AuthTokens } from '~/api/auth'
 import type { AuthState } from '~/types/auth'
 
 const storageKey = 'myprecious.auth'
-
-interface AuthTokens {
-  access_token?: string
-  refresh_token?: string
-  expires_in?: number
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -68,9 +69,7 @@ export default defineNuxtPlugin({
         return
       }
 
-      const { data } = await $axios.post<AuthTokens>('/api/refresh-login', {
-        refresh_token: refreshToken,
-      })
+      const data = await refreshLogin(refreshToken)
       setTokens(data)
     }
 
@@ -80,7 +79,7 @@ export default defineNuxtPlugin({
         return null
       }
 
-      const { data } = await $axios.get<User>('/api/user')
+      const data = await getAuthUser()
       state.user = data
       return data
     }
@@ -92,8 +91,7 @@ export default defineNuxtPlugin({
         { data }: { data: Record<string, unknown> }
       ): Promise<User | null> {
         clearAuth()
-        const response = await $axios.post<AuthTokens>('/api/login', data)
-        setTokens(response.data)
+        setTokens(await login(data))
         const user = await fetchUser()
         await navigateTo('/movies')
         return user
@@ -103,7 +101,7 @@ export default defineNuxtPlugin({
       },
       async logout() {
         try {
-          await $axios.post('/api/logout')
+          await logoutApi()
         } finally {
           clearAuth()
           await navigateTo('/login')

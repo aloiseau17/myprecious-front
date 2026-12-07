@@ -10,10 +10,7 @@ export async function searchMovies(
   params: MovieSearchParams
 ): Promise<MovieSearchResponse> {
   const { $axios } = useNuxtApp()
-  const { data } = await $axios.get<MovieSearchResponse>('/api/movies/search', {
-    params,
-  })
-  return data
+  return $axios.$get<MovieSearchResponse>('/api/movies/search', { params })
 }
 
 export async function getMovie(id: string | number): Promise<Movie> {

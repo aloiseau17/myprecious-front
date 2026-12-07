@@ -10,28 +10,19 @@ export async function login(
   data: Record<string, unknown>
 ): Promise<AuthTokens> {
   const { $axios } = useNuxtApp()
-  const { data: responseData } = await $axios.post<AuthTokens>(
-    '/api/login',
-    data
-  )
-  return responseData
+  return $axios.$post<AuthTokens>('/api/login', data)
 }
 
 export async function refreshLogin(refreshToken: string): Promise<AuthTokens> {
   const { $axios } = useNuxtApp()
-  const { data: responseData } = await $axios.post<AuthTokens>(
-    '/api/refresh-login',
-    {
-      refresh_token: refreshToken,
-    }
-  )
-  return responseData
+  return $axios.$post<AuthTokens>('/api/refresh-login', {
+    refresh_token: refreshToken,
+  })
 }
 
 export async function getAuthUser(): Promise<User> {
   const { $axios } = useNuxtApp()
-  const { data } = await $axios.get<User>('/api/user')
-  return data
+  return $axios.$get<User>('/api/user')
 }
 
 export async function logout(): Promise<void> {

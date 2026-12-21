@@ -3,6 +3,19 @@ import dotenv from 'dotenv'
 
 dotenv.config({ path: resolve(process.cwd(), '.env.dev'), quiet: true })
 
+const uploadSentrySourceMaps = process.env.SENTRY_UPLOAD_SOURCE_MAPS === 'true'
+
+if (uploadSentrySourceMaps && !process.env.SENTRY_AUTH_TOKEN) {
+  throw new Error(
+    'SENTRY_AUTH_TOKEN is required when SENTRY_UPLOAD_SOURCE_MAPS is enabled.'
+  )
+}
+
+if (!uploadSentrySourceMaps) {
+  // The Sentry build plugins also read this variable directly from process.env.
+  delete process.env.SENTRY_AUTH_TOKEN
+}
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-07',
   ssr: false,
@@ -52,7 +65,9 @@ export default defineNuxtConfig({
   sentry: {
     org: process.env.SENTRY_ORG,
     project: 'myprecious-front',
-    authToken: process.env.SENTRY_AUTH_TOKEN,
+    authToken: uploadSentrySourceMaps
+      ? process.env.SENTRY_AUTH_TOKEN
+      : undefined,
   },
 
   sourcemap: {

@@ -12,7 +12,7 @@ export default defineNuxtConfig({
     public: 'src/static',
   },
 
-  modules: ['@pinia/nuxt'],
+  modules: ['@pinia/nuxt', '@sentry/nuxt/module'],
 
   app: {
     head: {
@@ -43,7 +43,20 @@ export default defineNuxtConfig({
       tmdbUrl: process.env.TMDB_URL,
       tmdbKey: process.env.TMDB_KEY,
       tmdbImagePath: process.env.TMDB_IMAGE_PATH,
+      sentry: {
+        dsn: process.env.NUXT_PUBLIC_SENTRY_DSN,
+      },
     },
+  },
+
+  sentry: {
+    org: process.env.SENTRY_ORG,
+    project: 'myprecious-front',
+    authToken: process.env.SENTRY_AUTH_TOKEN,
+  },
+
+  sourcemap: {
+    client: 'hidden',
   },
 
   vite: {

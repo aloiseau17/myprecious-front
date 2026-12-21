@@ -3,6 +3,19 @@ import dotenv from 'dotenv'
 
 dotenv.config({ path: resolve(process.cwd(), '.env.dev'), quiet: true })
 
+const uploadSentrySourceMaps = process.env.SENTRY_UPLOAD_SOURCE_MAPS === 'true'
+
+if (uploadSentrySourceMaps && !process.env.SENTRY_AUTH_TOKEN) {
+  throw new Error(
+    'SENTRY_AUTH_TOKEN is required when SENTRY_UPLOAD_SOURCE_MAPS is enabled.'
+  )
+}
+
+if (!uploadSentrySourceMaps) {
+  // The Sentry build plugins also read this variable directly from process.env.
+  delete process.env.SENTRY_AUTH_TOKEN
+}
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-07',
   ssr: false,
@@ -12,7 +25,7 @@ export default defineNuxtConfig({
     public: 'src/static',
   },
 
-  modules: ['@pinia/nuxt'],
+  modules: ['@pinia/nuxt', '@sentry/nuxt/module'],
 
   app: {
     head: {
@@ -43,7 +56,22 @@ export default defineNuxtConfig({
       tmdbUrl: process.env.TMDB_URL,
       tmdbKey: process.env.TMDB_KEY,
       tmdbImagePath: process.env.TMDB_IMAGE_PATH,
+      sentry: {
+        dsn: process.env.NUXT_PUBLIC_SENTRY_DSN,
+      },
     },
+  },
+
+  sentry: {
+    org: process.env.SENTRY_ORG,
+    project: 'myprecious-front',
+    authToken: uploadSentrySourceMaps
+      ? process.env.SENTRY_AUTH_TOKEN
+      : undefined,
+  },
+
+  sourcemap: {
+    client: 'hidden',
   },
 
   vite: {
